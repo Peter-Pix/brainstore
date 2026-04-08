@@ -1,10 +1,8 @@
 import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { base44 } from "@/api/base44Client";
-import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
-import { Card } from "@/components/ui/card";
-import { Lightbulb, Rocket, Sparkles, ArrowRight, Loader2, Copy, CheckCircle } from "lucide-react";
+import { Lightbulb, Rocket, Sparkles, ArrowRight, Loader2, Copy, CheckCircle, Zap, TrendingUp, Target, Megaphone } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Home() {
@@ -58,7 +56,6 @@ Odpověz JSON podle tohoto schématu:
           }
         }
       });
-
       setIdeas(result.ideas);
       setStep("ideas");
     } catch (error) {
@@ -71,7 +68,6 @@ Odpověz JSON podle tohoto schématu:
     setSelectedIdea(idea);
     setLoading(true);
     setStep("loading");
-    
     try {
       const result = await base44.integrations.Core.InvokeLLM({
         prompt: `Jsi marketingový expert. Pro tento AI nástroj vytvoř kompletní marketingovou strategii:
@@ -86,36 +82,23 @@ Vytvoř:
 3. 5 nápadů na viral content
 4. Doporučené kanály pro propagaci
 
-Odpověz JSON podle tohoto schématu:
+Odpověz JSON:
 {
-  "marketing_tactics": ["taktika 1", "taktika 2", ...],
+  "marketing_tactics": ["taktika 1", ...],
   "usps": ["USP 1", "USP 2", "USP 3"],
-  "viral_ideas": ["nápad 1", "nápad 2", ...],
-  "channels": ["kanál 1", "kanál 2", ...]
+  "viral_ideas": ["nápad 1", ...],
+  "channels": ["kanál 1", ...]
 }`,
         response_json_schema: {
           type: "object",
           properties: {
-            marketing_tactics: {
-              type: "array",
-              items: { type: "string" }
-            },
-            usps: {
-              type: "array",
-              items: { type: "string" }
-            },
-            viral_ideas: {
-              type: "array",
-              items: { type: "string" }
-            },
-            channels: {
-              type: "array",
-              items: { type: "string" }
-            }
+            marketing_tactics: { type: "array", items: { type: "string" } },
+            usps: { type: "array", items: { type: "string" } },
+            viral_ideas: { type: "array", items: { type: "string" } },
+            channels: { type: "array", items: { type: "string" } }
           }
         }
       });
-
       setMarketingData(result);
       setStep("marketing");
     } catch (error) {
@@ -127,7 +110,6 @@ Odpověz JSON podle tohoto schématu:
 
   const generatePromptForCoder = async () => {
     setLoading(true);
-    
     try {
       const result = await base44.integrations.Core.InvokeLLM({
         prompt: `Jsi expert na psaní promptů pro AI kodéry. Vytvoř PERFEKTNÍ, DETAILNÍ prompt pro base44 AI kodéra.
@@ -153,16 +135,11 @@ DŮLEŽITÉ: Prompt musí být:
 Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
         response_json_schema: {
           type: "object",
-          properties: {
-            prompt: { type: "string" }
-          }
+          properties: { prompt: { type: "string" } }
         }
       });
-
       setFinalPrompt(result.prompt);
       setStep("prompt");
-      
-      // Uložit do databáze
       await base44.entities.IdeaSession.create({
         idea_title: selectedIdea.title,
         idea_description: selectedIdea.description,
@@ -172,7 +149,6 @@ Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
         final_prompt: result.prompt,
         status: "completed"
       });
-      
     } catch (error) {
       toast.error("Chyba při generování promptu");
     }
@@ -198,285 +174,463 @@ Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
 
   const colors = ["bg-yellow-400", "bg-pink-400", "bg-blue-400", "bg-green-400"];
 
+  const stepVariants = {
+    initial: { opacity: 0, x: 60, scale: 0.97 },
+    animate: { opacity: 1, x: 0, scale: 1, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } },
+    exit: { opacity: 0, x: -60, scale: 0.97, transition: { duration: 0.25 } }
+  };
+
+  const cardVariants = {
+    initial: { opacity: 0, y: 40 },
+    animate: (i) => ({
+      opacity: 1, y: 0,
+      transition: { duration: 0.4, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }
+    })
+  };
+
+  const navSteps = [
+    { id: "start", label: "NÁPAD", icon: Lightbulb },
+    { id: "ideas", label: "VÝBĚR", icon: Sparkles },
+    { id: "marketing", label: "MARKETING", icon: Megaphone },
+    { id: "prompt", label: "PROMPT", icon: Rocket },
+  ];
+  const stepIndex = { start: 0, ideas: 1, loading: 1, marketing: 2, prompt: 3 };
+  const currentStepIndex = stepIndex[step] ?? 0;
+
   return (
     <div className="min-h-screen bg-[#FAFAF9] p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
+
+        {/* Step Progress Bar */}
+        <div className="mb-8 flex items-center gap-0 overflow-x-auto pb-1">
+          {navSteps.map((s, i) => {
+            const Icon = s.icon;
+            const isActive = i === currentStepIndex;
+            const isDone = i < currentStepIndex;
+            return (
+              <React.Fragment key={s.id}>
+                <motion.div
+                  className={`flex items-center gap-2 px-4 py-2 border-4 border-black font-black text-sm uppercase whitespace-nowrap select-none
+                    ${isActive ? "bg-black text-white" : isDone ? "bg-green-400 text-black" : "bg-white text-black/40"}`}
+                  style={isActive ? { boxShadow: "4px 4px 0px 0px rgba(255,200,0,1)" } : {}}
+                  animate={isActive ? { scale: [1, 1.04, 1] } : { scale: 1 }}
+                  transition={isActive ? { repeat: Infinity, duration: 2, ease: "easeInOut" } : {}}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span className="hidden sm:inline">{s.label}</span>
+                  <span className="sm:hidden">{i + 1}</span>
+                </motion.div>
+                {i < navSteps.length - 1 && (
+                  <div className={`h-0 w-8 border-t-4 border-black flex-shrink-0 ${isDone ? "border-green-400" : ""}`} />
+                )}
+              </React.Fragment>
+            );
+          })}
+        </div>
+
         {/* Header */}
         <div className="mb-12">
-          <div className="inline-block bg-black text-white px-6 py-3 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] mb-6 -rotate-1">
+          <motion.div
+            className="inline-block bg-black text-white px-6 py-3 border-4 border-black mb-6 -rotate-1 cursor-default"
+            style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
+            whileHover={{ rotate: 1, scale: 1.02, boxShadow: "12px 12px 0px 0px rgba(0,0,0,1)" }}
+            transition={{ duration: 0.2 }}
+          >
             <h1 className="text-3xl md:text-5xl font-black uppercase tracking-tight">
               AI NÁPAD GENERÁTOR
             </h1>
-          </div>
+          </motion.div>
           <p className="text-xl font-bold max-w-2xl">
             Vytvoř milionový AI nástroj ve 3 krocích → Nápad → Marketing → Kód
           </p>
         </div>
 
-        {/* START */}
-        {step === "start" && (
-          <div className="space-y-6">
-            <Card className="border-4 border-black shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] bg-white p-8 rotate-0 hover:rotate-1 transition-transform">
-              <div className="space-y-6">
-                <div className="flex items-center gap-3">
-                  <div className="bg-yellow-400 p-3 border-4 border-black">
-                    <Lightbulb className="w-8 h-8" />
-                  </div>
-                  <h2 className="text-2xl font-black uppercase">KROK 1: TVŮJ NÁPAD</h2>
-                </div>
-                
-                <Textarea
-                  value={userInput}
-                  onChange={(e) => setUserInput(e.target.value)}
-                  placeholder="Napiš něco o tom, jaký typ AI nástroje tě zajímá... (nebo nech prázdné pro obecné nápady)"
-                  className="border-4 border-black text-lg p-4 font-bold min-h-[120px] focus:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:outline-none"
-                />
-                
-                <Button
-                  onClick={generateIdeas}
-                  disabled={loading}
-                  className="w-full bg-pink-400 hover:bg-pink-500 text-black border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] font-black text-xl py-7 uppercase hover:translate-x-1 hover:translate-y-1 hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all"
-                >
-                  {loading ? (
-                    <>
-                      <Loader2 className="w-6 h-6 mr-3 animate-spin" />
-                      GENERUJI NÁPADY...
-                    </>
-                  ) : (
-                    <>
-                      GENERUJ 4 NÁPADY
-                      <Sparkles className="w-6 h-6 ml-3" />
-                    </>
-                  )}
-                </Button>
-              </div>
-            </Card>
-          </div>
-        )}
-
-        {/* IDEAS */}
-        {step === "ideas" && (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between mb-8">
-              <h2 className="text-3xl font-black uppercase">VYBER SI NÁPAD</h2>
-              <Button
-                onClick={() => setStep("start")}
-                variant="outline"
-                className="border-4 border-black font-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
-              >
-                ← ZPĚT
-              </Button>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              {ideas.map((idea, index) => (
-                <Card
-                  key={index}
-                  className={`border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] ${colors[index]} p-6 cursor-pointer hover:-rotate-1 hover:shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] transition-all`}
-                  onClick={() => generateMarketing(idea)}
-                >
-                  <div className="space-y-4">
-                    <h3 className="text-2xl font-black uppercase">{idea.title}</h3>
-                    <p className="font-bold text-black/80">{idea.description}</p>
-                    
-                    <div className="space-y-2">
-                      <div className="bg-white border-3 border-black p-3">
-                        <p className="font-bold text-sm">🎯 {idea.target_audience}</p>
-                      </div>
-                      <div className="bg-white border-3 border-black p-3">
-                        <p className="font-bold text-sm">💰 {idea.monetization}</p>
-                      </div>
-                      <div className="bg-black text-white p-3">
-                        <p className="font-bold text-sm">✨ {idea.why_it_works}</p>
-                      </div>
-                    </div>
-
-                    <Button className="w-full bg-black hover:bg-black/90 text-white border-4 border-black font-black uppercase shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-                      VYBRAT TENTO NÁPAD
-                      <ArrowRight className="w-5 h-5 ml-2" />
-                    </Button>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* LOADING */}
-        {step === "loading" && (
-          <div className="flex flex-col items-center justify-center min-h-[400px] space-y-6">
-            <div className="bg-blue-400 p-8 border-4 border-black shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] animate-pulse">
-              <Loader2 className="w-16 h-16 animate-spin" />
-            </div>
-            <h2 className="text-3xl font-black uppercase">GENERUJI MARKETING...</h2>
-          </div>
-        )}
-
-        {/* MARKETING */}
-        {step === "marketing" && marketingData && (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between mb-8">
-              <div>
-                <h2 className="text-3xl font-black uppercase mb-2">MARKETINGOVÁ STRATEGIE</h2>
-                <p className="text-xl font-bold text-black/70">pro {selectedIdea.title}</p>
-              </div>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              {/* USPs */}
-              <Card className="border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] bg-yellow-400 p-6">
-                <h3 className="text-2xl font-black uppercase mb-4 flex items-center gap-2">
-                  <div className="bg-black text-white p-2 border-2 border-black">💎</div>
-                  PRODEJNÍ ARGUMENTY
-                </h3>
-                <div className="space-y-3">
-                  {marketingData.usps.map((usp, i) => (
-                    <div key={i} className="bg-white border-3 border-black p-4">
-                      <p className="font-bold">{usp}</p>
-                    </div>
-                  ))}
-                </div>
-              </Card>
-
-              {/* Channels */}
-              <Card className="border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] bg-green-400 p-6">
-                <h3 className="text-2xl font-black uppercase mb-4 flex items-center gap-2">
-                  <div className="bg-black text-white p-2 border-2 border-black">📢</div>
-                  KANÁLY PROPAGACE
-                </h3>
-                <div className="space-y-3">
-                  {marketingData.channels.map((channel, i) => (
-                    <div key={i} className="bg-white border-3 border-black p-4">
-                      <p className="font-bold">{channel}</p>
-                    </div>
-                  ))}
-                </div>
-              </Card>
-
-              {/* Marketing Tactics */}
-              <Card className="border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] bg-pink-400 p-6">
-                <h3 className="text-2xl font-black uppercase mb-4 flex items-center gap-2">
-                  <div className="bg-black text-white p-2 border-2 border-black">🎯</div>
-                  MARKETINGOVÉ TAKTIKY
-                </h3>
-                <div className="space-y-3">
-                  {marketingData.marketing_tactics.map((tactic, i) => (
-                    <div key={i} className="bg-white border-3 border-black p-4">
-                      <p className="font-bold">{tactic}</p>
-                    </div>
-                  ))}
-                </div>
-              </Card>
-
-              {/* Viral Ideas */}
-              <Card className="border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] bg-blue-400 p-6">
-                <h3 className="text-2xl font-black uppercase mb-4 flex items-center gap-2">
-                  <div className="bg-black text-white p-2 border-2 border-black">🚀</div>
-                  VIRÁLNÍ NÁPADY
-                </h3>
-                <div className="space-y-3">
-                  {marketingData.viral_ideas.map((idea, i) => (
-                    <div key={i} className="bg-white border-3 border-black p-4">
-                      <p className="font-bold">{idea}</p>
-                    </div>
-                  ))}
-                </div>
-              </Card>
-            </div>
-
-            <Button
-              onClick={generatePromptForCoder}
-              disabled={loading}
-              className="w-full bg-black hover:bg-black/90 text-white border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] font-black text-2xl py-8 uppercase hover:translate-x-1 hover:translate-y-1 hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transition-all"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-8 h-8 mr-3 animate-spin" />
-                  VYTVÁŘÍM PROMPT...
-                </>
-              ) : (
-                <>
-                  VYGENERUJ PROMPT PRO AI KODÉRA
-                  <Rocket className="w-8 h-8 ml-3" />
-                </>
-              )}
-            </Button>
-          </div>
-        )}
-
-        {/* FINAL PROMPT */}
-        {step === "prompt" && (
-          <div className="space-y-6">
-            <div className="bg-green-400 border-4 border-black shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] p-8 -rotate-1">
-              <div className="flex items-center gap-4 mb-4">
-                <CheckCircle className="w-12 h-12" />
-                <div>
-                  <h2 className="text-4xl font-black uppercase">HOTOVO!</h2>
-                  <p className="text-xl font-bold">Tvůj perfektní prompt pro base44 AI kodéra</p>
-                </div>
-              </div>
-            </div>
-
-            <Card className="border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] bg-white p-8">
-              <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-2xl font-black uppercase">ZKOPÍRUJ A VLOŽ DO BASE44</h3>
-                  <Button
-                    onClick={copyToClipboard}
-                    className={`${copied ? 'bg-green-400' : 'bg-yellow-400'} hover:bg-yellow-500 text-black border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] font-black uppercase`}
+        <AnimatePresence mode="wait">
+          {/* START */}
+          {step === "start" && (
+            <motion.div key="start" variants={stepVariants} initial="initial" animate="animate" exit="exit" className="space-y-6">
+              {/* Feature pills */}
+              <div className="grid md:grid-cols-3 gap-4 mb-8">
+                {[
+                  { icon: Zap, color: "bg-yellow-400", title: "RYCHLE", desc: "4 nápady za vteřiny", rot: "-rotate-1" },
+                  { icon: Target, color: "bg-pink-400", title: "PŘESNĚ", desc: "Reálné & zpeněžitelné", rot: "rotate-1" },
+                  { icon: TrendingUp, color: "bg-blue-400", title: "KOMPLETNĚ", desc: "Nápad + Marketing + Kód", rot: "-rotate-[0.5deg]" }
+                ].map((item, i) => (
+                  <motion.div
+                    key={i}
+                    className={`${item.color} border-4 border-black p-4 cursor-default`}
+                    style={{ boxShadow: "6px 6px 0px 0px rgba(0,0,0,1)" }}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0, rotate: [-1, 1, -0.5][i] }}
+                    transition={{ delay: i * 0.08, duration: 0.35 }}
+                    whileHover={{ y: -5, rotate: 0, boxShadow: "10px 10px 0px 0px rgba(0,0,0,1)" }}
                   >
-                    {copied ? (
-                      <>
-                        <CheckCircle className="w-5 h-5 mr-2" />
-                        ZKOPÍROVÁNO!
-                      </>
+                    <item.icon className="w-8 h-8 mb-2" />
+                    <p className="font-black text-xl uppercase">{item.title}</p>
+                    <p className="font-bold text-sm">{item.desc}</p>
+                  </motion.div>
+                ))}
+              </div>
+
+              <motion.div
+                className="border-4 border-black bg-white p-8"
+                style={{ boxShadow: "12px 12px 0px 0px rgba(0,0,0,1)" }}
+                whileHover={{ boxShadow: "16px 16px 0px 0px rgba(0,0,0,1)", x: -2, y: -2 }}
+                transition={{ duration: 0.2 }}
+              >
+                <div className="space-y-6">
+                  <div className="flex items-center gap-3">
+                    <motion.div
+                      className="bg-yellow-400 p-3 border-4 border-black"
+                      animate={{ rotate: [0, -5, 5, -3, 0] }}
+                      transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
+                    >
+                      <Lightbulb className="w-8 h-8" />
+                    </motion.div>
+                    <h2 className="text-2xl font-black uppercase">KROK 1: TVŮJ KONTEXT</h2>
+                  </div>
+
+                  <Textarea
+                    value={userInput}
+                    onChange={(e) => setUserInput(e.target.value)}
+                    placeholder="Napiš něco o tom, jaký typ AI nástroje tě zajímá... (nebo nech prázdné pro obecné nápady)"
+                    className="border-4 border-black text-lg p-4 font-bold min-h-[120px] focus:outline-none rounded-none transition-shadow focus:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+                  />
+
+                  <motion.button
+                    onClick={generateIdeas}
+                    disabled={loading}
+                    className="w-full bg-pink-400 text-black border-4 border-black font-black text-xl py-7 uppercase flex items-center justify-center gap-3 disabled:opacity-60"
+                    style={{ boxShadow: "6px 6px 0px 0px rgba(0,0,0,1)" }}
+                    whileHover={!loading ? { x: 2, y: 2, boxShadow: "3px 3px 0px 0px rgba(0,0,0,1)" } : {}}
+                    whileTap={!loading ? { x: 5, y: 5, boxShadow: "1px 1px 0px 0px rgba(0,0,0,1)" } : {}}
+                    transition={{ duration: 0.1 }}
+                  >
+                    {loading ? (
+                      <><Loader2 className="w-6 h-6 animate-spin" /> GENERUJI NÁPADY...</>
                     ) : (
                       <>
-                        <Copy className="w-5 h-5 mr-2" />
-                        KOPÍROVAT
+                        GENERUJ 4 NÁPADY
+                        <motion.span animate={{ rotate: [0, 20, -20, 0] }} transition={{ repeat: Infinity, duration: 2 }}>
+                          <Sparkles className="w-6 h-6" />
+                        </motion.span>
                       </>
                     )}
-                  </Button>
+                  </motion.button>
                 </div>
+              </motion.div>
+            </motion.div>
+          )}
 
-                <div className="bg-gray-50 border-4 border-black p-6 max-h-[500px] overflow-y-auto">
-                  <p className="font-bold text-lg leading-relaxed whitespace-pre-wrap">
-                    {finalPrompt}
-                  </p>
-                </div>
+          {/* IDEAS */}
+          {step === "ideas" && (
+            <motion.div key="ideas" variants={stepVariants} initial="initial" animate="animate" exit="exit" className="space-y-6">
+              <div className="flex items-center justify-between mb-8">
+                <motion.h2
+                  className="text-3xl font-black uppercase"
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.1 }}
+                >
+                  VYBER SI NÁPAD
+                </motion.h2>
+                <motion.button
+                  onClick={() => setStep("start")}
+                  className="border-4 border-black font-black px-4 py-2 bg-white"
+                  style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
+                  whileHover={{ x: 2, y: 2, boxShadow: "2px 2px 0px 0px rgba(0,0,0,1)" }}
+                  whileTap={{ x: 4, y: 4, boxShadow: "0px 0px 0px 0px rgba(0,0,0,1)" }}
+                >
+                  ← ZPĚT
+                </motion.button>
+              </div>
 
-                <div className="flex gap-4">
-                  <Button
-                    onClick={copyToClipboard}
-                    className="flex-1 bg-pink-400 hover:bg-pink-500 text-black border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] font-black text-xl py-6 uppercase"
+              <div className="grid md:grid-cols-2 gap-8">
+                {ideas.map((idea, index) => (
+                  <motion.div
+                    key={index}
+                    custom={index}
+                    variants={cardVariants}
+                    initial="initial"
+                    animate="animate"
+                    className={`border-4 border-black ${colors[index]} p-6 cursor-pointer`}
+                    style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
+                    whileHover={{ y: -6, scale: 1.02, boxShadow: "14px 14px 0px 0px rgba(0,0,0,1)" }}
+                    transition={{ duration: 0.2 }}
+                    onClick={() => generateMarketing(idea)}
                   >
-                    <Copy className="w-6 h-6 mr-2" />
-                    KOPÍROVAT PROMPT
-                  </Button>
-                  
-                  <Button
-                    onClick={resetApp}
-                    className="flex-1 bg-blue-400 hover:bg-blue-500 text-black border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] font-black text-xl py-6 uppercase"
+                    <div className="space-y-4">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="text-2xl font-black uppercase leading-tight">{idea.title}</h3>
+                        <motion.span
+                          className="bg-black text-white font-black text-xl w-10 h-10 flex items-center justify-center flex-shrink-0"
+                          whileHover={{ scale: 1.2, rotate: 10 }}
+                        >
+                          {index + 1}
+                        </motion.span>
+                      </div>
+                      <p className="font-bold text-black/80">{idea.description}</p>
+
+                      <div className="space-y-2">
+                        {[
+                          { emoji: "🎯", text: idea.target_audience },
+                          { emoji: "💰", text: idea.monetization },
+                        ].map((row, ri) => (
+                          <motion.div
+                            key={ri}
+                            className="bg-white border-[3px] border-black p-3"
+                            whileHover={{ x: 5 }}
+                            transition={{ duration: 0.15 }}
+                          >
+                            <p className="font-bold text-sm">{row.emoji} {row.text}</p>
+                          </motion.div>
+                        ))}
+                        <motion.div
+                          className="bg-black text-white p-3"
+                          whileHover={{ x: 5 }}
+                          transition={{ duration: 0.15 }}
+                        >
+                          <p className="font-bold text-sm">✨ {idea.why_it_works}</p>
+                        </motion.div>
+                      </div>
+
+                      <motion.button
+                        className="w-full bg-black text-white border-4 border-black font-black uppercase flex items-center justify-center gap-2 py-3"
+                        style={{ boxShadow: "4px 4px 0px 0px rgba(255,255,255,0.4)" }}
+                        whileHover={{ gap: "20px" }}
+                        transition={{ duration: 0.2 }}
+                      >
+                        VYBRAT TENTO NÁPAD
+                        <ArrowRight className="w-5 h-5" />
+                      </motion.button>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          )}
+
+          {/* LOADING */}
+          {step === "loading" && (
+            <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-center justify-center min-h-[400px] space-y-8">
+              <div className="relative">
+                <motion.div
+                  className="bg-blue-400 p-10 border-4 border-black"
+                  style={{ boxShadow: "12px 12px 0px 0px rgba(0,0,0,1)" }}
+                  animate={{ rotate: [0, -3, 3, -3, 0], scale: [1, 1.05, 1] }}
+                  transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
+                >
+                  <Loader2 className="w-16 h-16 animate-spin" />
+                </motion.div>
+                <motion.div
+                  className="absolute -top-3 -right-3 bg-yellow-400 border-4 border-black w-8 h-8"
+                  animate={{ scale: [1, 1.3, 1] }}
+                  transition={{ repeat: Infinity, duration: 0.8 }}
+                />
+                <motion.div
+                  className="absolute -bottom-3 -left-3 bg-pink-400 border-4 border-black w-6 h-6"
+                  animate={{ scale: [1, 1.4, 1] }}
+                  transition={{ repeat: Infinity, duration: 1.1, delay: 0.3 }}
+                />
+              </div>
+              <motion.h2
+                className="text-3xl font-black uppercase"
+                animate={{ opacity: [1, 0.4, 1] }}
+                transition={{ repeat: Infinity, duration: 1.2 }}
+              >
+                GENERUJI MARKETING...
+              </motion.h2>
+              <p className="font-bold text-black/60 text-center max-w-xs">Analyzuji tvůj nápad a připravuji strategii...</p>
+            </motion.div>
+          )}
+
+          {/* MARKETING */}
+          {step === "marketing" && marketingData && (
+            <motion.div key="marketing" variants={stepVariants} initial="initial" animate="animate" exit="exit" className="space-y-6">
+              <div className="flex items-start justify-between mb-8 gap-4 flex-wrap">
+                <div>
+                  <motion.h2
+                    className="text-3xl font-black uppercase mb-2"
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
                   >
-                    <Sparkles className="w-6 h-6 mr-2" />
-                    NOVÝ NÁPAD
-                  </Button>
+                    MARKETINGOVÁ STRATEGIE
+                  </motion.h2>
+                  <motion.div
+                    className="inline-block bg-pink-400 border-4 border-black px-4 py-1 -rotate-1"
+                    style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.15 }}
+                  >
+                    <p className="font-black uppercase">{selectedIdea.title}</p>
+                  </motion.div>
                 </div>
               </div>
-            </Card>
 
-            <Card className="border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] bg-yellow-400 p-6">
-              <h3 className="text-xl font-black uppercase mb-3">🎯 CO TEĎ?</h3>
-              <ol className="space-y-2 font-bold">
-                <li>1. Zkopíruj prompt výše</li>
-                <li>2. Otevři base44.com</li>
-                <li>3. Vytvoř novou aplikaci</li>
-                <li>4. Vlož prompt do AI kodéra</li>
-                <li>5. Sleduj, jak se tvůj nástroj tvoří!</li>
-              </ol>
-            </Card>
-          </div>
-        )}
+              {/* Asymmetric 2-col grid */}
+              <div className="grid md:grid-cols-2 gap-6">
+                {[
+                  { title: "PRODEJNÍ ARGUMENTY", emoji: "💎", color: "bg-yellow-400", items: marketingData.usps, hoverColor: "#fef08a", offset: "md:mt-4" },
+                  { title: "KANÁLY PROPAGACE", emoji: "📢", color: "bg-green-400", items: marketingData.channels, hoverColor: "#bbf7d0", offset: "" },
+                  { title: "MARKETINGOVÉ TAKTIKY", emoji: "🎯", color: "bg-pink-400", items: marketingData.marketing_tactics, hoverColor: "#fce7f3", offset: "md:-mt-4" },
+                  { title: "VIRÁLNÍ NÁPADY", emoji: "🚀", color: "bg-blue-400", items: marketingData.viral_ideas, hoverColor: "#dbeafe", offset: "" },
+                ].map((section, si) => (
+                  <motion.div
+                    key={si}
+                    className={`border-4 border-black ${section.color} p-6 ${section.offset}`}
+                    style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
+                    initial={{ opacity: 0, x: si % 2 === 0 ? -30 : 30 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.1 + si * 0.08 }}
+                    whileHover={{ boxShadow: "12px 12px 0px 0px rgba(0,0,0,1)", x: -2, y: -2 }}
+                  >
+                    <h3 className="text-2xl font-black uppercase mb-4 flex items-center gap-2">
+                      <div className="bg-black text-white p-2 border-2 border-black">{section.emoji}</div>
+                      {section.title}
+                    </h3>
+                    <div className="space-y-3">
+                      {section.items.map((item, i) => (
+                        <motion.div
+                          key={i}
+                          className="bg-white border-[3px] border-black p-4 flex items-start gap-3 cursor-default"
+                          initial={{ opacity: 0, x: si % 2 === 0 ? -15 : 15 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: 0.2 + si * 0.08 + i * 0.07 }}
+                          whileHover={{ x: 6, backgroundColor: section.hoverColor }}
+                        >
+                          <span className="bg-black text-white font-black text-xs px-2 py-1 flex-shrink-0 mt-0.5">{i + 1}</span>
+                          <p className="font-bold">{item}</p>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+
+              <motion.button
+                onClick={generatePromptForCoder}
+                disabled={loading}
+                className="w-full bg-black text-white border-4 border-black font-black text-2xl py-8 uppercase flex items-center justify-center gap-3 disabled:opacity-60"
+                style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 }}
+                whileHover={!loading ? { x: 2, y: 2, boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" } : {}}
+                whileTap={!loading ? { x: 6, y: 6, boxShadow: "1px 1px 0px 0px rgba(0,0,0,1)" } : {}}
+              >
+                {loading ? (
+                  <><Loader2 className="w-8 h-8 animate-spin" /> VYTVÁŘÍM PROMPT...</>
+                ) : (
+                  <>
+                    VYGENERUJ PROMPT PRO AI KODÉRA
+                    <motion.span animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 1 }}>
+                      <Rocket className="w-8 h-8" />
+                    </motion.span>
+                  </>
+                )}
+              </motion.button>
+            </motion.div>
+          )}
+
+          {/* FINAL PROMPT */}
+          {step === "prompt" && (
+            <motion.div key="prompt" variants={stepVariants} initial="initial" animate="animate" exit="exit" className="space-y-6">
+              <motion.div
+                className="bg-green-400 border-4 border-black p-8 -rotate-1"
+                style={{ boxShadow: "12px 12px 0px 0px rgba(0,0,0,1)" }}
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ type: "spring", stiffness: 300, damping: 20 }}
+              >
+                <div className="flex items-center gap-4">
+                  <motion.div
+                    initial={{ scale: 0, rotate: -180 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    transition={{ delay: 0.2, type: "spring", stiffness: 400 }}
+                  >
+                    <CheckCircle className="w-12 h-12" />
+                  </motion.div>
+                  <div>
+                    <h2 className="text-4xl font-black uppercase">HOTOVO!</h2>
+                    <p className="text-xl font-bold">Tvůj perfektní prompt pro base44 AI kodéra</p>
+                  </div>
+                </div>
+              </motion.div>
+
+              <motion.div
+                className="border-4 border-black bg-white p-8"
+                style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.25 }}
+              >
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between flex-wrap gap-3">
+                    <h3 className="text-2xl font-black uppercase">ZKOPÍRUJ A VLOŽ DO BASE44</h3>
+                    <motion.button
+                      onClick={copyToClipboard}
+                      className={`${copied ? 'bg-green-400' : 'bg-yellow-400'} text-black border-4 border-black font-black uppercase flex items-center gap-2 px-4 py-2`}
+                      style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
+                      whileHover={{ x: 2, y: 2, boxShadow: "2px 2px 0px 0px rgba(0,0,0,1)" }}
+                      whileTap={{ x: 4, y: 4, boxShadow: "0px 0px 0px 0px rgba(0,0,0,1)" }}
+                      animate={copied ? { scale: [1, 1.1, 1] } : {}}
+                    >
+                      {copied ? <><CheckCircle className="w-5 h-5" /> ZKOPÍROVÁNO!</> : <><Copy className="w-5 h-5" /> KOPÍROVAT</>}
+                    </motion.button>
+                  </div>
+
+                  <div className="bg-gray-50 border-4 border-black p-6 max-h-[500px] overflow-y-auto">
+                    <p className="font-bold text-lg leading-relaxed whitespace-pre-wrap">{finalPrompt}</p>
+                  </div>
+
+                  <div className="flex gap-4 flex-wrap">
+                    {[
+                      { label: "KOPÍROVAT PROMPT", icon: Copy, color: "bg-pink-400", action: copyToClipboard },
+                      { label: "NOVÝ NÁPAD", icon: Sparkles, color: "bg-blue-400", action: resetApp },
+                    ].map((btn, i) => (
+                      <motion.button
+                        key={i}
+                        onClick={btn.action}
+                        className={`flex-1 ${btn.color} text-black border-4 border-black font-black text-xl py-5 uppercase flex items-center justify-center gap-2 min-w-[200px]`}
+                        style={{ boxShadow: "6px 6px 0px 0px rgba(0,0,0,1)" }}
+                        whileHover={{ x: 2, y: 2, boxShadow: "3px 3px 0px 0px rgba(0,0,0,1)" }}
+                        whileTap={{ x: 5, y: 5, boxShadow: "0px 0px 0px 0px rgba(0,0,0,1)" }}
+                      >
+                        <btn.icon className="w-6 h-6" /> {btn.label}
+                      </motion.button>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+
+              <motion.div
+                className="border-4 border-black bg-yellow-400 p-6 rotate-1"
+                style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.4 }}
+                whileHover={{ rotate: 0, boxShadow: "12px 12px 0px 0px rgba(0,0,0,1)", x: -2, y: -2 }}
+              >
+                <h3 className="text-xl font-black uppercase mb-3">🎯 CO TEĎ?</h3>
+                <ol className="space-y-2 font-bold">
+                  {["Zkopíruj prompt výše", "Otevři base44.com", "Vytvoř novou aplikaci", "Vlož prompt do AI kodéra", "Sleduj, jak se tvůj nástroj tvoří!"].map((s, i) => (
+                    <motion.li
+                      key={i}
+                      className="flex items-center gap-3"
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.5 + i * 0.08 }}
+                    >
+                      <span className="bg-black text-white font-black w-7 h-7 flex items-center justify-center flex-shrink-0 text-sm">{i + 1}</span>
+                      {s}
+                    </motion.li>
+                  ))}
+                </ol>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );
