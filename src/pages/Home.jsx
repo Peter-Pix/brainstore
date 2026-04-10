@@ -4,8 +4,12 @@ import { base44 } from "@/api/base44Client";
 import { Textarea } from "@/components/ui/textarea";
 import { Lightbulb, Rocket, Sparkles, ArrowRight, Loader2, Copy, CheckCircle, Zap, TrendingUp, Target, Megaphone } from "lucide-react";
 import { toast } from "sonner";
+import { getT } from "@/lib/translations";
+import { loadSettings } from "@/lib/SettingsContext";
 
 export default function Home() {
+  const settings = loadSettings();
+  const t = getT(settings.language);
   const [step, setStep] = useState("start");
   const [userInput, setUserInput] = useState("");
   const [ideas, setIdeas] = useState([]);
@@ -19,21 +23,22 @@ export default function Home() {
     setLoading(true);
     try {
       const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `Jsi expert na AI nástroje a startupy. Uživatel chce brainstormovat nápady na AI nástroje.
-        
-Kontext od uživatele: "${userInput || 'Obecné AI nástroje pro byznys'}"
+        prompt: `You are an expert on AI tools and startups. The user wants to brainstorm AI tool ideas.
 
-Vygeneruj 4 konkrétní nápady na zpeněžitelné AI nástroje. Každý nápad musí být praktický a realistický.
+User context: "${userInput || 'General AI tools for business'}"
 
-Odpověz JSON podle tohoto schématu:
+Generate ${settings.ideaCount} specific monetizable AI tool ideas. Each idea must be practical and realistic.
+Respond in this language: ${settings.language === 'cs' ? 'Czech' : settings.language === 'pl' ? 'Polish' : 'English'}.
+
+Respond JSON:
 {
   "ideas": [
     {
-      "title": "Název nástroje",
-      "description": "Stručný popis (2-3 věty)",
-      "target_audience": "Pro koho je to určené",
-      "monetization": "Jak to zpeněžit",
-      "why_it_works": "Proč to bude fungovat"
+      "title": "Tool name",
+      "description": "Short description (2-3 sentences)",
+      "target_audience": "Who it's for",
+      "monetization": "How to monetize",
+      "why_it_works": "Why it will work"
     }
   ]
 }`,
@@ -59,7 +64,7 @@ Odpověz JSON podle tohoto schématu:
       setIdeas(result.ideas);
       setStep("ideas");
     } catch (error) {
-      toast.error("Chyba při generování nápadů");
+      toast.error(t("generating"));
     }
     setLoading(false);
   };
@@ -70,19 +75,21 @@ Odpověz JSON podle tohoto schématu:
     setStep("loading");
     try {
       const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `Jsi marketingový expert. Pro tento AI nástroj vytvoř kompletní marketingovou strategii:
+        prompt: `You are a marketing expert. Create a complete marketing strategy for this AI tool:
 
-Název: ${idea.title}
-Popis: ${idea.description}
-Cílová skupina: ${idea.target_audience}
+Name: ${idea.title}
+Description: ${idea.description}
+Target audience: ${idea.target_audience}
 
-Vytvoř:
-1. 5 konkrétních marketingových taktik
-2. 3 hlavní prodejní argumenty (USPs)
-3. 5 nápadů na viral content
-4. Doporučené kanály pro propagaci
+Respond in this language: ${settings.language === 'cs' ? 'Czech' : settings.language === 'pl' ? 'Polish' : 'English'}.
 
-Odpověz JSON:
+Create:
+1. ${settings.tacticsCount} specific marketing tactics
+2. ${settings.uspCount} main selling points (USPs)
+3. ${settings.viralCount} viral content ideas
+4. ${settings.channelsCount} recommended channels
+
+Respond JSON:
 {
   "marketing_tactics": ["taktika 1", ...],
   "usps": ["USP 1", "USP 2", "USP 3"],
@@ -102,7 +109,7 @@ Odpověz JSON:
       setMarketingData(result);
       setStep("marketing");
     } catch (error) {
-      toast.error("Chyba při generování marketingu");
+      toast.error(t("generating_marketing"));
       setStep("ideas");
     }
     setLoading(false);
@@ -112,27 +119,27 @@ Odpověz JSON:
     setLoading(true);
     try {
       const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `Jsi expert na psaní promptů pro AI kodéry. Vytvoř PERFEKTNÍ, DETAILNÍ prompt pro base44 AI kodéra.
+        prompt: `You are an expert at writing prompts for AI coders. Create a PERFECT, DETAILED prompt for the base44 AI coder.
 
-Informace o nástroji:
-Název: ${selectedIdea.title}
-Popis: ${selectedIdea.description}
-Cílová skupina: ${selectedIdea.target_audience}
-Zpeněžení: ${selectedIdea.monetization}
+Tool info:
+Name: ${selectedIdea.title}
+Description: ${selectedIdea.description}
+Target audience: ${selectedIdea.target_audience}
+Monetization: ${selectedIdea.monetization}
 
-Marketingové USPs:
+Marketing USPs:
 ${marketingData.usps.join('\n')}
 
-DŮLEŽITÉ: Prompt musí být:
-- V češtině
-- Extrémně detailní a specifický
-- Obsahovat všechny funkce a features
-- Popsat přesné UI/UX požadavky
-- Zahrnout databázové entity
-- Vysvětlit workflow aplikace
-- Být napsaný tak, aby AI kodér vytvořil kompletní, použitelnou aplikaci na první pokus
+IMPORTANT: The prompt must be:
+- In ${settings.language === 'cs' ? 'Czech' : settings.language === 'pl' ? 'Polish' : 'English'}
+- Extremely detailed and specific
+- Include all features and functionality
+- Describe exact UI/UX requirements
+- Include database entities
+- Explain the app workflow
+- Written so the AI coder creates a complete, usable app on the first try
 
-Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
+Create this perfect prompt as one coherent paragraph.`,
         response_json_schema: {
           type: "object",
           properties: { prompt: { type: "string" } }
@@ -150,7 +157,7 @@ Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
         status: "completed"
       });
     } catch (error) {
-      toast.error("Chyba při generování promptu");
+      toast.error(t("generating_prompt"));
     }
     setLoading(false);
   };
@@ -158,7 +165,7 @@ Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
   const copyToClipboard = () => {
     navigator.clipboard.writeText(finalPrompt);
     setCopied(true);
-    toast.success("Prompt zkopírován!");
+    toast.success(t("copied"));
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -189,10 +196,10 @@ Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
   };
 
   const navSteps = [
-    { id: "start", label: "NÁPAD", icon: Lightbulb },
-    { id: "ideas", label: "VÝBĚR", icon: Sparkles },
-    { id: "marketing", label: "MARKETING", icon: Megaphone },
-    { id: "prompt", label: "PROMPT", icon: Rocket },
+    { id: "start", label: t("nav_step_idea"), icon: Lightbulb },
+    { id: "ideas", label: t("nav_step_pick"), icon: Sparkles },
+    { id: "marketing", label: t("nav_step_marketing"), icon: Megaphone },
+    { id: "prompt", label: t("nav_step_prompt"), icon: Rocket },
   ];
   const stepIndex = { start: 0, ideas: 1, loading: 1, marketing: 2, prompt: 3 };
   const currentStepIndex = stepIndex[step] ?? 0;
@@ -237,11 +244,11 @@ Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
             transition={{ duration: 0.2 }}
           >
             <h1 className="text-3xl md:text-5xl font-black uppercase tracking-tight">
-              AI NÁPAD GENERÁTOR
+              {t("app_title")}
             </h1>
           </motion.div>
           <p className="text-xl font-bold max-w-2xl">
-            Vytvoř milionový AI nástroj ve 3 krocích → Nápad → Marketing → Kód
+            {t("app_subtitle")}
           </p>
         </div>
 
@@ -252,9 +259,9 @@ Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
               {/* Feature pills */}
               <div className="grid md:grid-cols-3 gap-4 mb-8">
                 {[
-                  { icon: Zap, color: "bg-yellow-400", title: "RYCHLE", desc: "4 nápady za vteřiny", rot: "-rotate-1" },
-                  { icon: Target, color: "bg-pink-400", title: "PŘESNĚ", desc: "Reálné & zpeněžitelné", rot: "rotate-1" },
-                  { icon: TrendingUp, color: "bg-blue-400", title: "KOMPLETNĚ", desc: "Nápad + Marketing + Kód", rot: "-rotate-[0.5deg]" }
+                  { icon: Zap, color: "bg-yellow-400", title: t("feat_fast"), desc: `${settings.ideaCount} ${t("feat_fast_desc")}`, rot: "-rotate-1" },
+                  { icon: Target, color: "bg-pink-400", title: t("feat_precise"), desc: t("feat_precise_desc"), rot: "rotate-1" },
+                  { icon: TrendingUp, color: "bg-blue-400", title: t("feat_complete"), desc: t("feat_complete_desc"), rot: "-rotate-[0.5deg]" }
                 ].map((item, i) => (
                   <motion.div
                     key={i}
@@ -287,13 +294,13 @@ Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
                     >
                       <Lightbulb className="w-8 h-8" />
                     </motion.div>
-                    <h2 className="text-2xl font-black uppercase">KROK 1: TVŮJ KONTEXT</h2>
+                    <h2 className="text-2xl font-black uppercase">{t("step1_title")}</h2>
                   </div>
 
                   <Textarea
                     value={userInput}
                     onChange={(e) => setUserInput(e.target.value)}
-                    placeholder="Napiš něco o tom, jaký typ AI nástroje tě zajímá... (nebo nech prázdné pro obecné nápady)"
+                    placeholder={t("step1_placeholder")}
                     className="border-4 border-black text-lg p-4 font-bold min-h-[120px] focus:outline-none rounded-none transition-shadow focus:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
                   />
 
@@ -307,10 +314,10 @@ Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
                     transition={{ duration: 0.1 }}
                   >
                     {loading ? (
-                      <><Loader2 className="w-6 h-6 animate-spin" /> GENERUJI NÁPADY...</>
+                      <><Loader2 className="w-6 h-6 animate-spin" /> {t("generating")}</>
                     ) : (
                       <>
-                        GENERUJ 4 NÁPADY
+                        {t("generate_btn")}
                         <motion.span animate={{ rotate: [0, 20, -20, 0] }} transition={{ repeat: Infinity, duration: 2 }}>
                           <Sparkles className="w-6 h-6" />
                         </motion.span>
@@ -332,7 +339,7 @@ Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.1 }}
                 >
-                  VYBER SI NÁPAD
+                  {t("pick_idea")}
                 </motion.h2>
                 <motion.button
                   onClick={() => setStep("start")}
@@ -341,7 +348,7 @@ Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
                   whileHover={{ x: 2, y: 2, boxShadow: "2px 2px 0px 0px rgba(0,0,0,1)" }}
                   whileTap={{ x: 4, y: 4, boxShadow: "0px 0px 0px 0px rgba(0,0,0,1)" }}
                 >
-                  ← ZPĚT
+                  {t("back")}
                 </motion.button>
               </div>
 
@@ -373,8 +380,8 @@ Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
 
                       <div className="space-y-2">
                         {[
-                          { emoji: "🎯", text: idea.target_audience },
-                          { emoji: "💰", text: idea.monetization },
+                          { emoji: "🎯", text: idea.target_audience, label: t("target") },
+                          { emoji: "💰", text: idea.monetization, label: t("monetization") },
                         ].map((row, ri) => (
                           <motion.div
                             key={ri}
@@ -400,7 +407,7 @@ Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
                         whileHover={{ gap: "20px" }}
                         transition={{ duration: 0.2 }}
                       >
-                        VYBRAT TENTO NÁPAD
+                        {t("select_idea")}
                         <ArrowRight className="w-5 h-5" />
                       </motion.button>
                     </div>
@@ -438,9 +445,9 @@ Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
                 animate={{ opacity: [1, 0.4, 1] }}
                 transition={{ repeat: Infinity, duration: 1.2 }}
               >
-                GENERUJI MARKETING...
+                {t("generating_marketing")}
               </motion.h2>
-              <p className="font-bold text-black/60 text-center max-w-xs">Analyzuji tvůj nápad a připravuji strategii...</p>
+              <p className="font-bold text-black/60 text-center max-w-xs">{t("generating_marketing_sub")}</p>
             </motion.div>
           )}
 
@@ -454,7 +461,7 @@ Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                   >
-                    MARKETINGOVÁ STRATEGIE
+                    {t("marketing_strategy")}
                   </motion.h2>
                   <motion.div
                     className="inline-block bg-pink-400 border-4 border-black px-4 py-1 -rotate-1"
@@ -471,10 +478,10 @@ Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
               {/* Asymmetric 2-col grid */}
               <div className="grid md:grid-cols-2 gap-6">
                 {[
-                  { title: "PRODEJNÍ ARGUMENTY", emoji: "💎", color: "bg-yellow-400", items: marketingData.usps, hoverColor: "#fef08a", offset: "md:mt-4" },
-                  { title: "KANÁLY PROPAGACE", emoji: "📢", color: "bg-green-400", items: marketingData.channels, hoverColor: "#bbf7d0", offset: "" },
-                  { title: "MARKETINGOVÉ TAKTIKY", emoji: "🎯", color: "bg-pink-400", items: marketingData.marketing_tactics, hoverColor: "#fce7f3", offset: "md:-mt-4" },
-                  { title: "VIRÁLNÍ NÁPADY", emoji: "🚀", color: "bg-blue-400", items: marketingData.viral_ideas, hoverColor: "#dbeafe", offset: "" },
+                  { title: t("usps_title"), emoji: "💎", color: "bg-yellow-400", items: marketingData.usps, hoverColor: "#fef08a", offset: "md:mt-4" },
+                  { title: t("channels_title"), emoji: "📢", color: "bg-green-400", items: marketingData.channels, hoverColor: "#bbf7d0", offset: "" },
+                  { title: t("tactics_title"), emoji: "🎯", color: "bg-pink-400", items: marketingData.marketing_tactics, hoverColor: "#fce7f3", offset: "md:-mt-4" },
+                  { title: t("viral_title"), emoji: "🚀", color: "bg-blue-400", items: marketingData.viral_ideas, hoverColor: "#dbeafe", offset: "" },
                 ].map((section, si) => (
                   <motion.div
                     key={si}
@@ -520,10 +527,10 @@ Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
                 whileTap={!loading ? { x: 6, y: 6, boxShadow: "1px 1px 0px 0px rgba(0,0,0,1)" } : {}}
               >
                 {loading ? (
-                  <><Loader2 className="w-8 h-8 animate-spin" /> VYTVÁŘÍM PROMPT...</>
+                  <><Loader2 className="w-8 h-8 animate-spin" /> {t("generating_prompt")}</>
                 ) : (
                   <>
-                    VYGENERUJ PROMPT PRO AI KODÉRA
+                    {t("generate_prompt_btn")}
                     <motion.span animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 1 }}>
                       <Rocket className="w-8 h-8" />
                     </motion.span>
@@ -552,8 +559,8 @@ Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
                     <CheckCircle className="w-12 h-12" />
                   </motion.div>
                   <div>
-                    <h2 className="text-4xl font-black uppercase">HOTOVO!</h2>
-                    <p className="text-xl font-bold">Tvůj perfektní prompt pro base44 AI kodéra</p>
+                    <h2 className="text-4xl font-black uppercase">{t("done")}</h2>
+                    <p className="text-xl font-bold">{t("done_sub")}</p>
                   </div>
                 </div>
               </motion.div>
@@ -567,7 +574,7 @@ Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
               >
                 <div className="space-y-6">
                   <div className="flex items-center justify-between flex-wrap gap-3">
-                    <h3 className="text-2xl font-black uppercase">ZKOPÍRUJ A VLOŽ DO BASE44</h3>
+                    <h3 className="text-2xl font-black uppercase">{t("copy_paste")}</h3>
                     <motion.button
                       onClick={copyToClipboard}
                       className={`${copied ? 'bg-green-400' : 'bg-yellow-400'} text-black border-4 border-black font-black uppercase flex items-center gap-2 px-4 py-2`}
@@ -576,7 +583,7 @@ Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
                       whileTap={{ x: 4, y: 4, boxShadow: "0px 0px 0px 0px rgba(0,0,0,1)" }}
                       animate={copied ? { scale: [1, 1.1, 1] } : {}}
                     >
-                      {copied ? <><CheckCircle className="w-5 h-5" /> ZKOPÍROVÁNO!</> : <><Copy className="w-5 h-5" /> KOPÍROVAT</>}
+                      {copied ? <><CheckCircle className="w-5 h-5" /> {t("copied")}</> : <><Copy className="w-5 h-5" /> {t("copy")}</>}
                     </motion.button>
                   </div>
 
@@ -586,8 +593,8 @@ Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
 
                   <div className="flex gap-4 flex-wrap">
                     {[
-                      { label: "KOPÍROVAT PROMPT", icon: Copy, color: "bg-pink-400", action: copyToClipboard },
-                      { label: "NOVÝ NÁPAD", icon: Sparkles, color: "bg-blue-400", action: resetApp },
+                      { label: t("copy_prompt"), icon: Copy, color: "bg-pink-400", action: copyToClipboard },
+                      { label: t("new_idea"), icon: Sparkles, color: "bg-blue-400", action: resetApp },
                     ].map((btn, i) => (
                       <motion.button
                         key={i}
@@ -612,9 +619,9 @@ Vytvoř tento perfektní prompt jako jednu souvislou větu/odstavec.`,
                 transition={{ delay: 0.4 }}
                 whileHover={{ rotate: 0, boxShadow: "12px 12px 0px 0px rgba(0,0,0,1)", x: -2, y: -2 }}
               >
-                <h3 className="text-xl font-black uppercase mb-3">🎯 CO TEĎ?</h3>
+                <h3 className="text-xl font-black uppercase mb-3">🎯 {t("what_now")}</h3>
                 <ol className="space-y-2 font-bold">
-                  {["Zkopíruj prompt výše", "Otevři base44.com", "Vytvoř novou aplikaci", "Vlož prompt do AI kodéra", "Sleduj, jak se tvůj nástroj tvoří!"].map((s, i) => (
+                  {(t("steps_after") || []).map((s, i) => (
                     <motion.li
                       key={i}
                       className="flex items-center gap-3"
