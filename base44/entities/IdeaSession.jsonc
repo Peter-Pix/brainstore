@@ -1,0 +1,46 @@
+{
+  "name": "IdeaSession",
+  "type": "object",
+  "properties": {
+    "idea_title": {
+      "type": "string",
+      "description": "N\u00e1zev AI n\u00e1stroje"
+    },
+    "idea_description": {
+      "type": "string",
+      "description": "Popis n\u00e1padu"
+    },
+    "target_audience": {
+      "type": "string",
+      "description": "C\u00edlov\u00e9 publikum"
+    },
+    "monetization": {
+      "type": "string",
+      "description": "Zp\u016fsob zpen\u011b\u017een\u00ed"
+    },
+    "marketing_ideas": {
+      "type": "array",
+      "description": "Marketingov\u00e9 n\u00e1pady",
+      "items": {
+        "type": "string"
+      }
+    },
+    "final_prompt": {
+      "type": "string",
+      "description": "Fin\u00e1ln\u00ed prompt pro AI kod\u00e9ra"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "idea",
+        "marketing",
+        "completed"
+      ],
+      "default": "idea",
+      "description": "Stav brainstormingu"
+    }
+  },
+  "required": [
+    "idea_title"
+  ]
+}
