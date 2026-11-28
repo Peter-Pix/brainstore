@@ -89,7 +89,7 @@ export default function ProjectDetail() {
 
   return (
     <PageShell maxWidth="max-w-5xl">
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <Link
             to="/archiv"
@@ -115,14 +115,14 @@ export default function ProjectDetail() {
               <TabsTrigger
                 key={tab.value}
                 value={tab.value}
-                className="border-4 border-black bg-white font-black uppercase text-xs px-3 py-3 rounded-none shadow-none data-[state=active]:bg-yellow-400 data-[state=active]:text-black data-[state=active]:shadow-none"
+                className="border-[3px] sm:border-4 border-black bg-white font-black uppercase text-[10px] sm:text-xs px-2 py-2.5 sm:px-3 sm:py-3 rounded-none shadow-none data-[state=active]:bg-yellow-400 data-[state=active]:text-black data-[state=active]:shadow-none"
               >
                 {tab.label}
               </TabsTrigger>
             ))}
           </TabsList>
 
-          <TabsContent value="roadmap" className="mt-6">
+          <TabsContent value="roadmap" className="mt-4 sm:mt-6">
             <RoadmapStep
               t={t}
               language={language}
@@ -135,7 +135,7 @@ export default function ProjectDetail() {
             />
           </TabsContent>
 
-          <TabsContent value="sales" className="mt-6">
+          <TabsContent value="sales" className="mt-4 sm:mt-6">
             <SalesStep
               t={t}
               language={language}
@@ -149,11 +149,11 @@ export default function ProjectDetail() {
             />
           </TabsContent>
 
-          <TabsContent value="board" className="mt-6">
+          <TabsContent value="board" className="mt-4 sm:mt-6">
             <BoardPanel session={session} t={t} language={language} onUpdate={updateSession} />
           </TabsContent>
 
-          <TabsContent value="marketing" className="mt-6">
+          <TabsContent value="marketing" className="mt-4 sm:mt-6">
             <ProjectMarketing
               session={session}
               t={t}
@@ -163,7 +163,7 @@ export default function ProjectDetail() {
             />
           </TabsContent>
 
-          <TabsContent value="overview" className="mt-6">
+          <TabsContent value="overview" className="mt-4 sm:mt-6">
             <ProjectOverview session={session} t={t} language={language} onUpdate={updateSession} />
           </TabsContent>
         </Tabs>

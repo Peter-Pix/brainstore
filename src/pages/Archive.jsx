@@ -79,6 +79,15 @@ export default function ArchivePage() {
     toast.success(t("delete_success"));
   };
 
+  const applyScores = (updated) => {
+    setSessions((prev) =>
+      prev.map((session) => {
+        const hit = updated.find((item) => item.id === session.id);
+        return hit ? { ...session, scores: hit.scores } : session;
+      })
+    );
+  };
+
   const startEdit = (session) => {
     setEditingId(session.id);
     setEditData({
@@ -171,7 +180,7 @@ export default function ArchivePage() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t("archive_search")}
                 aria-label={t("archive_search")}
-                className="w-full border-4 border-black bg-white font-bold pl-12 pr-14 py-3 focus:outline-none shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] focus:shadow-[6px_6px_0px_0px_#facc15]"
+                className="w-full border-[3px] sm:border-4 border-black bg-white font-bold pl-11 pr-12 py-2.5 sm:py-3 focus:outline-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] sm:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] focus:shadow-[4px_4px_0px_0px_#facc15] sm:focus:shadow-[6px_6px_0px_0px_#facc15]"
               />
               {query && (
                 <button
@@ -197,8 +206,8 @@ export default function ArchivePage() {
           />
         )}
 
-        {!loading && sessions.length > 0 && (
-          <InvestorPanel sessions={sessions} t={t} language={language} />
+        {!loading && sorted.length > 0 && (
+          <InvestorPanel sessions={sorted} t={t} language={language} onRescored={applyScores} />
         )}
 
         {!loading && sessions.length > 0 && (
@@ -282,7 +291,7 @@ export default function ArchivePage() {
             </button>
           </motion.div>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="grid gap-4 sm:gap-6 sm:grid-cols-2">
             <AnimatePresence initial={false}>
               {sorted.map((session, i) => (
                 <ArchiveCard

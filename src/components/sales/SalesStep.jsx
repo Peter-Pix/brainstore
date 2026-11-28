@@ -388,7 +388,7 @@ Return JSON { value } with the new text only.`,
           onDelete={deleteVariant}
         />
       ) : (
-      <div className="grid lg:grid-cols-2 gap-6 items-start">
+      <div className="grid lg:grid-cols-2 gap-4 sm:gap-6 items-start">
         <SalesCopyEditor
           t={t}
           copy={copy}

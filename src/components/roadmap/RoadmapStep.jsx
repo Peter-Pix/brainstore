@@ -277,7 +277,7 @@ Create this perfect prompt as one coherent paragraph.`,
 
       {loading ? (
         <div
-          className="border-4 border-black bg-white p-10 flex flex-col items-center gap-5"
+          className="border-[3px] sm:border-4 border-black bg-white p-6 sm:p-10 flex flex-col items-center gap-5"
           style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
         >
           <Loader2 className="w-12 h-12 animate-spin" />
@@ -286,7 +286,7 @@ Create this perfect prompt as one coherent paragraph.`,
         </div>
       ) : failed ? (
         <div
-          className="border-4 border-black bg-white p-8 text-center space-y-4"
+          className="border-[3px] sm:border-4 border-black bg-white p-5 sm:p-8 text-center space-y-4"
           style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
         >
           <p className="font-black uppercase text-xl">{t("roadmap_generating")}</p>
@@ -301,7 +301,7 @@ Create this perfect prompt as one coherent paragraph.`,
         </div>
       ) : totalPhases === 0 ? (
         <div
-          className="border-4 border-black bg-white p-8 text-center space-y-4"
+          className="border-[3px] sm:border-4 border-black bg-white p-5 sm:p-8 text-center space-y-4"
           style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
         >
           <p className="font-bold text-black/60">{t("project_roadmap_empty")}</p>
@@ -316,7 +316,7 @@ Create this perfect prompt as one coherent paragraph.`,
         </div>
       ) : visibleSteps.length === 0 ? (
         <div
-          className="border-4 border-black bg-white p-8 text-center"
+          className="border-[3px] sm:border-4 border-black bg-white p-5 sm:p-8 text-center"
           style={{ boxShadow: "6px 6px 0px 0px rgba(0,0,0,1)" }}
         >
           <p className="font-bold text-black/60">{t("roadmap_filter_empty")}</p>
@@ -341,7 +341,7 @@ Create this perfect prompt as one coherent paragraph.`,
       )}
 
       <div
-        className="border-4 border-black bg-white p-6 space-y-3"
+        className="border-[3px] sm:border-4 border-black bg-white p-4 sm:p-6 space-y-3"
         style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
       >
         <div>

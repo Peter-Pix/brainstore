@@ -44,12 +44,12 @@ export default function SettingsPage() {
           subtitle={t("settings_subtitle")}
         />
 
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6">
           <GuideCard t={t} />
 
           {/* Language */}
           <motion.div
-            className="border-4 border-black bg-white p-6"
+            className="border-[3px] sm:border-4 border-black bg-white p-4 sm:p-6"
             style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -65,13 +65,13 @@ export default function SettingsPage() {
                 <motion.button
                   key={code}
                   onClick={() => set("language", code)}
-                  className={`border-4 border-black font-black py-4 text-sm uppercase flex flex-col items-center gap-2
+                  className={`border-[3px] sm:border-4 border-black font-black py-3 sm:py-4 text-xs sm:text-sm uppercase flex flex-col items-center gap-1.5 sm:gap-2
                     ${settings.language === code ? "bg-yellow-400" : "bg-white hover:bg-gray-50"}`}
                   style={{ boxShadow: settings.language === code ? "4px 4px 0px 0px rgba(0,0,0,1)" : "2px 2px 0px 0px rgba(0,0,0,1)" }}
                   whileHover={{ y: -2 }}
                   whileTap={{ y: 2, boxShadow: "0px 0px 0px 0px rgba(0,0,0,1)" }}
                 >
-                  <span className="text-2xl">{flag}</span>
+                  <span className="text-xl sm:text-2xl">{flag}</span>
                   {label}
                 </motion.button>
               ))}
@@ -80,7 +80,7 @@ export default function SettingsPage() {
 
           {/* Generator params */}
           <motion.div
-            className="border-4 border-black bg-white p-6"
+            className="border-[3px] sm:border-4 border-black bg-white p-4 sm:p-6"
             style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -94,7 +94,7 @@ export default function SettingsPage() {
             </h2>
             <div className="space-y-4">
               {numberFields.map(({ key, label, min, max }) => (
-                <div key={key} className="flex items-center justify-between gap-4 border-[3px] border-black p-4">
+                <div key={key} className="flex items-center justify-between gap-3 border-[3px] border-black p-3 sm:p-4">
                   <label className="font-bold text-sm flex-1">{label}</label>
                   <div className="flex items-center gap-2">
                     <motion.button
@@ -121,7 +121,7 @@ export default function SettingsPage() {
           {/* Save */}
           <motion.button
             onClick={save}
-            className="w-full bg-green-400 text-black border-4 border-black font-black text-xl py-6 uppercase flex items-center justify-center gap-3"
+            className="w-full bg-green-400 text-black border-4 border-black font-black text-base sm:text-xl py-4 sm:py-6 uppercase flex items-center justify-center gap-3"
             style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

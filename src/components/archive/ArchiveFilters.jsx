@@ -96,7 +96,7 @@ export default function ArchiveFilters({ t, filters, setFilters, shown, total })
       </button>
 
       {open && (
-      <div className="p-4 space-y-4">
+      <div className="p-3 space-y-4 sm:p-4">
         <div>
           <p className="font-black text-[10px] uppercase mb-2 text-black/50">{t("archive_difficulty")}</p>
           <div className="flex flex-wrap gap-2">

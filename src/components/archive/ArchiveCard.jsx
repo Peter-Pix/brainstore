@@ -54,7 +54,7 @@ export default function ArchiveCard({
       className={`flex flex-col h-full border-4 border-black ${selected ? "bg-yellow-50" : "bg-white"} ${isEditing ? "sm:col-span-2" : ""}`}
       style={{ boxShadow: selected ? "8px 8px 0px 0px #facc15" : "8px 8px 0px 0px rgba(0,0,0,1)" }}
     >
-      <div className="flex items-start justify-between gap-3 p-5 pb-0">
+      <div className="flex items-start justify-between gap-3 p-4 pb-0 sm:p-5 sm:pb-0">
         <div className="flex items-center gap-2 min-w-0 flex-wrap">
           <button
             type="button"
@@ -86,7 +86,7 @@ export default function ArchiveCard({
       </div>
 
       {isEditing ? (
-        <div className="p-5 space-y-4">
+        <div className="p-4 space-y-4 sm:p-5">
           {[
             { key: "idea_title", label: t("field_title") },
             { key: "idea_description", label: t("field_desc") },
@@ -133,7 +133,7 @@ export default function ArchiveCard({
         </div>
       ) : (
         <>
-          <div className="p-5 flex-1">
+          <div className="p-4 flex-1 sm:p-5">
             <Link to={`/projekt/${session.id}`} className="block group">
               <h2 className="text-lg sm:text-xl font-black uppercase leading-snug line-clamp-2 mb-2 break-words group-hover:underline decoration-4 underline-offset-4">
                 {session.idea_title}
@@ -146,7 +146,7 @@ export default function ArchiveCard({
 
           <ArchiveMetrics session={session} t={t} />
 
-          <div className="border-t-4 border-black p-3 flex items-center gap-2">
+          <div className="border-t-4 border-black p-3 flex items-center gap-2 flex-wrap">
             <Link
               to={`/projekt/${session.id}`}
               className="flex items-center gap-1.5 border-[3px] border-black bg-black text-white font-black uppercase text-[11px] px-2.5 py-1.5 hover:bg-yellow-400 hover:text-black"

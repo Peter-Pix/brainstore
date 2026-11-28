@@ -23,15 +23,15 @@ export const askInvestor = async ({ sessions, language }) => {
   const dossier = list.map((session, index) => `#${index + 1} ${dossierLine(session)}`).join("\n");
 
   const result = await base44.integrations.Core.InvokeLLM({
-    prompt: `You are a seasoned early-stage investor with fifteen years in software and digital products. You are reviewing the founder's archive and you must rank the projects by investment potential.
+    prompt: `You are a seasoned early-stage investor with fifteen years in software and digital products. You are reviewing a selection of the founder's projects and you must rank them by investment potential.
 
-ARCHIVE (${list.length} projects)
+SELECTION (${list.length} projects)
 ${dossier}
 
 RULES
 - Judge only from the data above. Where something is missing or looks like a guess, say so and rank it lower instead of filling the gap.
 - Be honest and specific, not polite. No hype, no flattery.
-- Pick the best, the second best and the third best project by potential (fewer only if the archive is smaller). Rank 1 is the one you would put money into.
+- Pick the best, the second best and the third best project by potential (fewer only if the selection is smaller). Rank 1 is the one you would put money into.
 - why: 2-3 sentences that name the concrete numbers or market facts behind the ranking.
 - risk: one sentence on the single thing most likely to kill it.
 - action: one sentence on what has to be proven before you invest.

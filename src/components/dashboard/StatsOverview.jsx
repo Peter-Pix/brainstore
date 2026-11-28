@@ -70,7 +70,7 @@ export default function StatsOverview({ t }) {
       </div>
 
       <div className="grid md:grid-cols-3 divide-y-4 md:divide-y-0 md:divide-x-4 divide-black">
-        <section className="p-5">
+        <section className="p-4 sm:p-5">
           <div className="flex items-center gap-2 mb-2">
             <Lightbulb className="w-4 h-4" />
             <p className="font-black text-[11px] uppercase tracking-wide">{t("dash_saved_ideas")}</p>
@@ -78,7 +78,7 @@ export default function StatsOverview({ t }) {
           <p className="text-4xl font-black leading-none">{data ? data.total : "…"}</p>
         </section>
 
-        <section className="p-5">
+        <section className="p-4 sm:p-5">
           <div className="flex items-center gap-2 mb-2">
             <Gauge className="w-4 h-4" />
             <p className="font-black text-[11px] uppercase tracking-wide">{t("dash_difficulty")}</p>
@@ -113,7 +113,7 @@ export default function StatsOverview({ t }) {
           )}
         </section>
 
-        <section className="p-5">
+        <section className="p-4 sm:p-5">
           <div className="flex items-center gap-2 mb-2">
             <Target className="w-4 h-4" />
             <p className="font-black text-[11px] uppercase tracking-wide">{t("dash_audiences")}</p>

@@ -9,12 +9,12 @@ export default function ProjectHeader({ session, t, language }) {
 
   return (
     <div
-      className="border-4 border-black bg-white p-6"
-      style={{ boxShadow: "10px 10px 0px 0px rgba(0,0,0,1)" }}
+      className="border-[3px] sm:border-4 border-black bg-white p-4 sm:p-6"
+      style={{ boxShadow: "6px 6px 0px 0px rgba(0,0,0,1)" }}
     >
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div className="min-w-0">
-          <h1 className="text-3xl font-black uppercase leading-tight">{session.idea_title}</h1>
+          <h1 className="text-2xl sm:text-3xl font-black uppercase leading-tight break-words">{session.idea_title}</h1>
           {session.idea_description && (
             <p className="font-bold text-black/60 mt-2 max-w-2xl">{session.idea_description}</p>
           )}

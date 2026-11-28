@@ -14,8 +14,8 @@ export default function VariantManager({
 }) {
   return (
     <div
-      className="border-4 border-black bg-white p-6 space-y-4"
-      style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
+      className="border-[3px] sm:border-4 border-black bg-white p-4 sm:p-6 space-y-4"
+      style={{ boxShadow: "5px 5px 0px 0px rgba(0,0,0,1)" }}
     >
       <h3 className="text-xl font-black uppercase">{t("sales_variants")}</h3>
 

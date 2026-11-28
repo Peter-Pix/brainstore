@@ -22,8 +22,8 @@ export default function SalesCopyEditor({ t, copy, onFieldChange, onCtaChange, o
 
   return (
     <div
-      className="border-4 border-black bg-white p-6 space-y-5"
-      style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
+      className="border-[3px] sm:border-4 border-black bg-white p-4 sm:p-6 space-y-4 sm:space-y-5"
+      style={{ boxShadow: "5px 5px 0px 0px rgba(0,0,0,1)" }}
     >
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
@@ -73,7 +73,7 @@ export default function SalesCopyEditor({ t, copy, onFieldChange, onCtaChange, o
           type="text"
           value={copy.headline || ""}
           onChange={(e) => onFieldChange("headline", e.target.value)}
-          className="w-full border-[3px] border-black p-3 font-black text-lg focus:outline-none focus:shadow-[4px_4px_0px_0px_#facc15]"
+          className="w-full border-[3px] border-black p-3 font-black text-base sm:text-lg focus:outline-none focus:shadow-[4px_4px_0px_0px_#facc15]"
         />
       </div>
 

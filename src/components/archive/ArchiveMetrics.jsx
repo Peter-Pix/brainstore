@@ -38,7 +38,7 @@ export default function ArchiveMetrics({ session, t }) {
       {cells.map((cell) => {
         const Icon = cell.icon;
         return (
-          <div key={cell.label} className="bg-white p-4 min-w-0">
+          <div key={cell.label} className="bg-white p-3 min-w-0 sm:p-4">
             <p className="font-black text-[10px] uppercase tracking-wider text-black/45 flex items-start gap-1.5">
               <Icon className="w-3.5 h-3.5 flex-shrink-0 mt-[1px]" />
               <span className="min-w-0">{cell.label}</span>

@@ -16,8 +16,8 @@ export default function IdeaCard({ idea, index, color, t, onSelect }) {
 
   return (
     <motion.div
-      className={`border-4 border-black ${color} p-6 cursor-pointer`}
-      style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
+      className={`border-[3px] sm:border-4 border-black ${color} p-4 sm:p-6 cursor-pointer`}
+      style={{ boxShadow: "5px 5px 0px 0px rgba(0,0,0,1)" }}
       initial={{ opacity: 0, y: 40 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }}
@@ -26,7 +26,7 @@ export default function IdeaCard({ idea, index, color, t, onSelect }) {
     >
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-2xl font-black uppercase leading-tight">{idea.title}</h3>
+          <h3 className="text-xl sm:text-2xl font-black uppercase leading-tight break-words min-w-0">{idea.title}</h3>
           <motion.span
             className="bg-black text-white font-black text-xl w-10 h-10 flex items-center justify-center flex-shrink-0"
             whileHover={{ scale: 1.2, rotate: 10 }}

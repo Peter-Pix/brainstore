@@ -130,7 +130,7 @@ function Column({ t, variant, chosen, onChoose, onLoad, onDelete }) {
 
 export default function VariantCompare({ t, variants, chosenId, onChoose, onLoad, onDelete }) {
   return (
-    <div className="border-4 border-black bg-white p-5 space-y-4" style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}>
+    <div className="border-[3px] sm:border-4 border-black bg-white p-4 sm:p-5 space-y-4" style={{ boxShadow: "5px 5px 0px 0px rgba(0,0,0,1)" }}>
       <div>
         <h2 className="text-2xl font-black uppercase">{t("sales_compare_title")}</h2>
         <p className="font-bold text-xs text-black/50 mt-1">{t("sales_compare_sub")}</p>

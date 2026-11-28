@@ -21,7 +21,7 @@ const SECTION_LABELS = {
 const readData = (session) => {
   const data = session.marketing_data || {};
   return {
-    tactics: data.tactics?.length ? data.tactics : session.marketing_ideas || [],
+    tactics: data.tactics || [],
     usps: data.usps || [],
     channels: data.channels || [],
     viral_ideas: data.viral_ideas || [],
@@ -35,7 +35,7 @@ export default function ProjectMarketing({ session, t, language, onUpdate, const
 
   useEffect(() => {
     setDraft(readData(session));
-  }, [session.marketing_data, session.marketing_ideas]);
+  }, [session.marketing_data]);
 
   const updateItem = (key, index, value) => {
     setDraft((prev) => ({
@@ -107,14 +107,14 @@ Return JSON { items }.`,
   };
 
   return (
-    <div className="grid md:grid-cols-2 gap-5">
+    <div className="grid md:grid-cols-2 gap-4 sm:gap-5">
       {SECTIONS.map((section) => {
         const items = draft[section.key];
         const isBusy = busy === section.key;
         return (
           <div
             key={section.key}
-            className={`border-4 border-black ${section.color} p-5`}
+            className={`border-[3px] sm:border-4 border-black ${section.color} p-4 sm:p-5`}
             style={{ boxShadow: "6px 6px 0px 0px rgba(0,0,0,1)" }}
           >
             <div className="flex items-start justify-between gap-2 flex-wrap mb-3">
