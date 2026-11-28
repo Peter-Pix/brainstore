@@ -148,7 +148,13 @@ export default function ProjectDetail() {
           </TabsContent>
 
           <TabsContent value="marketing" className="mt-6">
-            <ProjectMarketing session={session} t={t} />
+            <ProjectMarketing
+              session={session}
+              t={t}
+              language={language}
+              onUpdate={updateSession}
+              constitution={session.board_master || ""}
+            />
           </TabsContent>
 
           <TabsContent value="overview" className="mt-6">
