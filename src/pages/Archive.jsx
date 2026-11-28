@@ -14,6 +14,7 @@ export default function ArchivePage() {
   const [editingId, setEditingId] = useState(null);
   const [editData, setEditData] = useState({});
   const [openResearch, setOpenResearch] = useState({});
+  const [query, setQuery] = useState("");
   const language = loadSettings().language;
   const t = getT(language);
 
@@ -109,6 +110,15 @@ export default function ArchivePage() {
     idea: t("session_status_idea"),
   }[s] || s);
 
+  const normalizedQuery = query.trim().toLowerCase();
+  const filtered = normalizedQuery
+    ? sessions.filter(
+        (s) =>
+          (s.idea_title || "").toLowerCase().includes(normalizedQuery) ||
+          (s.idea_description || "").toLowerCase().includes(normalizedQuery)
+      )
+    : sessions;
+
   return (
     <div className="min-h-screen bg-[#FAFAF9] p-4 md:p-8">
       <div className="max-w-4xl mx-auto">
@@ -124,6 +134,38 @@ export default function ArchivePage() {
             </h1>
           </motion.div>
         </div>
+
+        {!loading && sessions.length > 0 && (
+          <div className="mb-6">
+            <div className="relative">
+              <Search className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t("archive_search")}
+                aria-label={t("archive_search")}
+                className="w-full border-4 border-black bg-white font-bold pl-12 pr-14 py-3 focus:outline-none"
+                style={{ boxShadow: "6px 6px 0px 0px rgba(0,0,0,1)" }}
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label={t("archive_search_clear")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 bg-black text-white border-2 border-black p-1"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+            {query && (
+              <p className="font-black text-xs uppercase mt-2 text-black/50">
+                {filtered.length} / {sessions.length}
+              </p>
+            )}
+          </div>
+        )}
 
         {loading ? (
           <div className="flex justify-center py-20">
@@ -147,10 +189,28 @@ export default function ArchivePage() {
             <h2 className="text-2xl font-black uppercase mb-2">{t("archive_empty")}</h2>
             <p className="font-bold text-black/60">{t("archive_empty_sub")}</p>
           </motion.div>
+        ) : filtered.length === 0 ? (
+          <motion.div
+            className="border-4 border-black bg-white p-12 text-center rotate-1"
+            style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <Search className="w-16 h-16 mx-auto mb-4 opacity-30" />
+            <h2 className="text-2xl font-black uppercase mb-2">{t("archive_no_results")}</h2>
+            <p className="font-bold text-black/60 mb-6">{t("archive_no_results_sub")}</p>
+            <button
+              onClick={() => setQuery("")}
+              className="bg-yellow-400 border-4 border-black font-black uppercase px-6 py-3"
+              style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
+            >
+              {t("archive_search_clear")}
+            </button>
+          </motion.div>
         ) : (
           <div className="space-y-6">
             <AnimatePresence>
-              {sessions.map((session, i) => (
+              {filtered.map((session, i) => (
                 <motion.div
                   key={session.id}
                   initial={{ opacity: 0, y: 30 }}

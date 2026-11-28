@@ -75,6 +75,10 @@ export const translations = {
 
     // Archive
     archive_title: "ARCHIV SEZENÍ",
+    archive_search: "Hledat v názvech a popisech...",
+    archive_search_clear: "Zrušit hledání",
+    archive_no_results: "Nic nenalezeno",
+    archive_no_results_sub: "Zkus jiný výraz nebo ho zkrať.",
     archive_empty: "Žádná uložená sezení",
     archive_empty_sub: "Vygeneruj svůj první nápad na hlavní stránce!",
     session_status_completed: "DOKONČENO",
@@ -176,6 +180,10 @@ export const translations = {
     nav_step_prompt: "PROMPT",
 
     archive_title: "ARCHIWUM SESJI",
+    archive_search: "Szukaj w nazwach i opisach...",
+    archive_search_clear: "Wyczyść wyszukiwanie",
+    archive_no_results: "Nic nie znaleziono",
+    archive_no_results_sub: "Spróbuj innego wyrażenia lub skróć je.",
     archive_empty: "Brak zapisanych sesji",
     archive_empty_sub: "Wygeneruj swój pierwszy pomysł na stronie głównej!",
     session_status_completed: "UKOŃCZONO",
@@ -276,6 +284,10 @@ export const translations = {
     nav_step_prompt: "PROMPT",
 
     archive_title: "SESSION ARCHIVE",
+    archive_search: "Search titles and descriptions...",
+    archive_search_clear: "Clear search",
+    archive_no_results: "Nothing found",
+    archive_no_results_sub: "Try another phrase or shorten it.",
     archive_empty: "No saved sessions",
     archive_empty_sub: "Generate your first idea on the home page!",
     session_status_completed: "COMPLETED",
