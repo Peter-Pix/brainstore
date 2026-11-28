@@ -1,6 +1,8 @@
 import { formatMoney, verdictLabel } from "@/lib/research";
 import { formatScore, totalScore } from "@/lib/scoring";
 import { pdfDateLabel } from "@/lib/projectPdf";
+import { cleanPdfText } from "@/lib/pdfText";
+import { ChallengeBlock, DecisionBlock } from "@/components/project/pdf/PdfInvestorBlocks";
 import {
   ACCENT,
   BODY,
@@ -37,7 +39,7 @@ export default function ProjectPdfDocument({ session, dossier, t, language }) {
 
   const coverMeta = [
     { label: t("pdf_score_label"), value: score !== null ? `${formatScore(score, language)} / 10` : null },
-    { label: t("pdf_status"), value: t(`session_status_${session.status || "idea"}`) },
+    { label: t("pdf_status"), value: session.status === "completed" ? t("pdf_status_completed") : t("pdf_status_draft") },
     { label: t("pdf_difficulty"), value: session.difficulty ? t(`dash_difficulty_${session.difficulty}`) : null },
     { label: t("pdf_verdict"), value: verdictLabel(t, session.verdict) },
   ].filter((item) => item.value);
@@ -45,9 +47,11 @@ export default function ProjectPdfDocument({ session, dossier, t, language }) {
   const stats = [
     { label: t("pdf_cost"), value: formatMoney(session.cost_estimate, "Kč") },
     { label: t("pdf_profit"), value: formatMoney(session.profit_potential, "Kč") },
-    { label: t("pdf_price"), value: session.price_level || "-" },
-    { label: t("pdf_first_sale"), value: session.time_to_first_sale || "-" },
-  ];
+    { label: t("pdf_price"), value: copy.facts?.price || cleanPdfText(session.price_level, language) },
+    { label: t("pdf_first_sale"), value: copy.facts?.first_sale || cleanPdfText(session.time_to_first_sale, language) },
+  ].filter((stat) => stat.value && stat.value !== "-" && stat.value.trim());
+  const challenge = copy.challenge || {};
+  const decision = copy.decision || {};
 
   return (
     <div
@@ -102,11 +106,18 @@ export default function ProjectPdfDocument({ session, dossier, t, language }) {
         </div>
 
         {/* Numbers */}
-        <div data-pdf-block style={{ display: "flex", background: SURFACE, padding: "18px 20px 20px", marginTop: 28 }}>
-          {stats.map((stat, index) => (
-            <Stat key={stat.label} {...stat} first={index === 0} />
-          ))}
-        </div>
+        {stats.length > 0 && (
+          <div
+            data-pdf-block
+            style={{ display: "flex", flexWrap: "wrap", background: SURFACE, padding: "10px 16px 12px", marginTop: 32 }}
+          >
+            {stats.map((stat) => (
+              <Stat key={stat.label} {...stat} />
+            ))}
+          </div>
+        )}
+
+        {challenge.title && <ChallengeBlock challenge={challenge} t={t} />}
 
         {why.length > 0 && (
           <>
@@ -171,11 +182,15 @@ export default function ProjectPdfDocument({ session, dossier, t, language }) {
 
         {copy.bottom_line && (
           <div data-pdf-block style={{ background: INK, color: "#ffffff", padding: "22px 26px 26px", marginTop: 34 }}>
-            <Kicker color={ACCENT}>{t("pdf_verdict")}</Kicker>
+            <Kicker color={ACCENT}>{t("pdf_recommendation")}</Kicker>
             <p style={{ fontFamily: HEAD, fontSize: 17, lineHeight: 1.55, fontWeight: 500, color: "#ffffff", margin: "10px 0 0" }}>
               {copy.bottom_line}
             </p>
           </div>
+        )}
+
+        {(decision.go?.length > 0 || decision.stop?.length > 0) && (
+          <DecisionBlock decision={{ go: decision.go || [], stop: decision.stop || [] }} t={t} />
         )}
 
         {steps.length > 0 && (
@@ -189,7 +204,7 @@ export default function ProjectPdfDocument({ session, dossier, t, language }) {
                 done={step.done}
                 title={step.title}
                 description={step.description}
-                meta={[step.timeframe, step.cost].filter(Boolean).join("  ·  ")}
+                meta={cleanPdfText([step.timeframe, step.cost].filter(Boolean).join("  ·  "), language)}
               />
             ))}
           </>
