@@ -16,7 +16,6 @@ export default function ArchivePage() {
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState(null);
   const [editData, setEditData] = useState({});
-  const [openDetail, setOpenDetail] = useState({});
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]);
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
@@ -290,10 +289,6 @@ export default function ArchivePage() {
                   onCancelEdit={() => setEditingId(null)}
                   onDelete={() => setDeleteTarget(session)}
                   onExport={() => exportTxt(session)}
-                  detailOpen={Boolean(openDetail[session.id])}
-                  onToggleDetail={() =>
-                    setOpenDetail((prev) => ({ ...prev, [session.id]: !prev[session.id] }))
-                  }
                 />
               ))}
             </AnimatePresence>

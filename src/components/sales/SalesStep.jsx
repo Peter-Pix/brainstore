@@ -8,20 +8,27 @@ import VariantManager from "@/components/sales/VariantManager";
 const languageName = (language) =>
   language === "cs" ? "Czech" : language === "pl" ? "Polish" : "English";
 
-export default function SalesStep({ t, language, idea, marketing, sessionId, onBack, onNext }) {
+export default function SalesStep({ t, language, idea, marketing, sessionId, initialAbPlan, onBack, onNext }) {
   const [copy, setCopy] = useState(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [variants, setVariants] = useState([]);
+  const [activeId, setActiveId] = useState(null);
   const [selected, setSelected] = useState([]);
-  const [abPlan, setAbPlan] = useState("");
+  const [abPlan, setAbPlan] = useState(initialAbPlan || "");
   const [abLoading, setAbLoading] = useState(false);
   const [refining, setRefining] = useState({});
 
   useEffect(() => {
-    generateCopy();
-    loadVariants();
+    loadVariants().then((items) => {
+      if (items.length > 0) {
+        loadVariant(items[0]);
+        setLoading(false);
+      } else {
+        generateCopy();
+      }
+    });
   }, []);
 
   const loadVariants = async () => {
@@ -29,7 +36,9 @@ export default function SalesStep({ t, language, idea, marketing, sessionId, onB
       { session_id: sessionId },
       { sort: "-created_date", limit: 50 }
     );
-    setVariants(page.items || []);
+    const items = page.items || [];
+    setVariants(items);
+    return items;
   };
 
   const generateCopy = async () => {
@@ -96,9 +105,8 @@ Return JSON with: headline, subheadline, body (the whole page copy), ctas (array
   const saveVariant = async () => {
     if (!copy) return;
     setSaving(true);
-    const created = await base44.entities.SalesVariant.create({
+    const payload = {
       session_id: sessionId,
-      label: `Varianta ${String.fromCharCode(65 + variants.length)}`,
       headline: copy.headline || "",
       subheadline: copy.subheadline || "",
       body: copy.body || "",
@@ -106,13 +114,25 @@ Return JSON with: headline, subheadline, body (the whole page copy), ctas (array
       offer: copy.offer || "",
       psychology: copy.psychology || [],
       us_market: copy.us_market || "",
-    });
-    setVariants((prev) => [created, ...prev]);
+    };
+
+    if (activeId) {
+      const updated = await base44.entities.SalesVariant.update(activeId, payload);
+      setVariants((prev) => prev.map((variant) => (variant.id === activeId ? updated : variant)));
+    } else {
+      const created = await base44.entities.SalesVariant.create({
+        ...payload,
+        label: `Varianta ${String.fromCharCode(65 + variants.length)}`,
+      });
+      setVariants((prev) => [created, ...prev]);
+      setActiveId(created.id);
+    }
     setSaving(false);
     toast.success(t("sales_saved"));
   };
 
   const loadVariant = (variant) => {
+    setActiveId(variant.id);
     setCopy({
       headline: variant.headline || "",
       subheadline: variant.subheadline || "",
@@ -128,6 +148,7 @@ Return JSON with: headline, subheadline, body (the whole page copy), ctas (array
     await base44.entities.SalesVariant.delete(variant.id);
     setVariants((prev) => prev.filter((v) => v.id !== variant.id));
     setSelected((prev) => prev.filter((id) => id !== variant.id));
+    if (activeId === variant.id) setActiveId(null);
     toast.success(t("delete_success"));
   };
 
@@ -295,10 +316,12 @@ Return JSON { value } with the new text only.`,
           saving={saving}
           onRefine={refine}
           refining={refining}
+          updateMode={Boolean(activeId)}
         />
         <VariantManager
           t={t}
           variants={variants}
+          activeId={activeId}
           selected={selected}
           onToggleSelect={toggleSelect}
           onLoad={loadVariant}
@@ -309,24 +332,30 @@ Return JSON { value } with the new text only.`,
         />
       </div>
 
-      <div className="flex gap-4 flex-wrap">
-        <button
-          type="button"
-          onClick={onBack}
-          className="bg-white border-4 border-black font-black uppercase px-5 py-4 flex items-center gap-2"
-          style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
-        >
-          <ArrowLeft className="w-5 h-5" /> {t("back")}
-        </button>
-        <button
-          type="button"
-          onClick={onNext}
-          className="flex-1 bg-black text-white border-4 border-black font-black text-xl py-4 uppercase flex items-center justify-center gap-3 min-w-[240px]"
-          style={{ boxShadow: "6px 6px 0px 0px rgba(0,0,0,1)" }}
-        >
-          {t("sales_next")} <ArrowRight className="w-6 h-6" />
-        </button>
-      </div>
+      {(onBack || onNext) && (
+        <div className="flex gap-4 flex-wrap">
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              className="bg-white border-4 border-black font-black uppercase px-5 py-4 flex items-center gap-2"
+              style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
+            >
+              <ArrowLeft className="w-5 h-5" /> {t("back")}
+            </button>
+          )}
+          {onNext && (
+            <button
+              type="button"
+              onClick={onNext}
+              className="flex-1 bg-black text-white border-4 border-black font-black text-xl py-4 uppercase flex items-center justify-center gap-3 min-w-[240px]"
+              style={{ boxShadow: "6px 6px 0px 0px rgba(0,0,0,1)" }}
+            >
+              {t("sales_next")} <ArrowRight className="w-6 h-6" />
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

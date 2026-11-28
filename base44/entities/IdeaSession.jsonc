@@ -89,6 +89,36 @@
         "type": "string"
       }
     },
+    "marketing_data": {
+      "type": "object",
+      "description": "Ulo\u017een\u00e1 marketingov\u00e1 strategie projektu",
+      "properties": {
+        "tactics": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "usps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "viral_ideas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "roadmap": {
       "type": "array",
       "description": "Kroky od nuly k prvn\u00edmu prodeji",
@@ -106,6 +136,9 @@
           },
           "cost": {
             "type": "string"
+          },
+          "done": {
+            "type": "boolean"
           }
         }
       }

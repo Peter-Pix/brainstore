@@ -11,6 +11,7 @@ import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import Archive from './pages/Archive';
+import ProjectDetail from './pages/ProjectDetail';
 import SettingsPage from './pages/Settings';
 import NavBar from './components/NavBar';
 import { loadSettings } from './lib/SettingsContext';
@@ -70,6 +71,11 @@ const AuthenticatedApp = () => {
           />
         ))}
         <Route path="/archiv" element={<Archive />} />
+        <Route path="/projekt/:id" element={
+          <LayoutWrapper currentPageName="projekt">
+            <ProjectDetail />
+          </LayoutWrapper>
+        } />
         <Route path="/nastaveni" element={<SettingsPage />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>

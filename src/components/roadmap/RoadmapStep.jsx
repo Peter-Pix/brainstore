@@ -1,21 +1,36 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { ArrowLeft, CheckCircle, Clock, Copy, Loader2, RefreshCw, Sparkles, Wallet } from "lucide-react";
+import { ArrowLeft, Check, CheckCircle, Clock, Copy, Loader2, RefreshCw, Sparkles, Wallet } from "lucide-react";
 import { toast } from "sonner";
 
 const languageName = (language) =>
   language === "cs" ? "Czech" : language === "pl" ? "Polish" : "English";
 
-export default function RoadmapStep({ t, language, idea, sessionId, onBack, onNewIdea }) {
-  const [steps, setSteps] = useState(null);
-  const [loading, setLoading] = useState(true);
+export default function RoadmapStep({
+  t,
+  language,
+  idea,
+  sessionId,
+  initialSteps,
+  initialPrompt,
+  onUpdate,
+  onBack,
+  onNewIdea,
+}) {
+  const [steps, setSteps] = useState(initialSteps || null);
+  const [prompt, setPrompt] = useState(initialPrompt || "");
+  const [loading, setLoading] = useState(initialSteps === undefined);
   const [failed, setFailed] = useState(false);
-  const [prompt, setPrompt] = useState("");
   const [promptLoading, setPromptLoading] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  const persist = async (patch) => {
+    if (onUpdate) await onUpdate(patch);
+    else await base44.entities.IdeaSession.update(sessionId, patch);
+  };
+
   useEffect(() => {
-    generateRoadmap();
+    if (initialSteps === undefined) generateRoadmap();
   }, []);
 
   const generateRoadmap = async () => {
@@ -59,15 +74,19 @@ Return JSON { steps: [ { title, description, timeframe, cost } ] }.`,
           }
         }
       });
-      setSteps(result.steps || []);
-      await base44.entities.IdeaSession.update(sessionId, {
-        roadmap: result.steps || [],
-        status: "completed",
-      });
+      const normalized = (result.steps || []).map((step) => ({ ...step, done: false }));
+      setSteps(normalized);
+      await persist({ roadmap: normalized, status: "completed" });
     } catch (error) {
       setFailed(true);
     }
     setLoading(false);
+  };
+
+  const toggleStep = async (index) => {
+    const next = steps.map((step, i) => (i === index ? { ...step, done: !step.done } : step));
+    setSteps(next);
+    await persist({ roadmap: next });
   };
 
   const generatePrompt = async () => {
@@ -98,10 +117,7 @@ Create this perfect prompt as one coherent paragraph.`,
         }
       });
       setPrompt(result.prompt);
-      await base44.entities.IdeaSession.update(sessionId, {
-        final_prompt: result.prompt,
-        status: "completed",
-      });
+      await persist({ final_prompt: result.prompt, status: "completed" });
     } catch (error) {
       toast.error(t("generating_prompt"));
     }
@@ -115,17 +131,29 @@ Create this perfect prompt as one coherent paragraph.`,
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const total = steps?.length || 0;
+  const doneCount = steps?.filter((step) => step.done).length || 0;
+  const nextIndex = steps ? steps.findIndex((step) => !step.done) : -1;
+
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-3xl font-black uppercase mb-2">{t("roadmap_title")}</h2>
-        <div
-          className="inline-block bg-green-400 border-4 border-black px-4 py-1 -rotate-1"
-          style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
-        >
-          <p className="font-black uppercase">{idea.title}</p>
-        </div>
+      <div className="flex items-end justify-between gap-4 flex-wrap">
+        <h2 className="text-2xl font-black uppercase">{t("roadmap_title")}</h2>
+        {total > 0 && (
+          <p className="font-black text-xs uppercase text-black/60">
+            {doneCount}/{total} {t("project_roadmap_progress")}
+          </p>
+        )}
       </div>
+
+      {total > 0 && (
+        <div className="h-6 border-4 border-black bg-white overflow-hidden">
+          <div
+            className="h-full bg-green-400 transition-all duration-300"
+            style={{ width: `${Math.round((doneCount / total) * 100)}%` }}
+          />
+        </div>
+      )}
 
       {loading ? (
         <div
@@ -151,36 +179,84 @@ Create this perfect prompt as one coherent paragraph.`,
             <RefreshCw className="w-4 h-4" /> {t("roadmap_retry")}
           </button>
         </div>
+      ) : total === 0 ? (
+        <div
+          className="border-4 border-black bg-white p-8 text-center space-y-4"
+          style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
+        >
+          <p className="font-bold text-black/60">{t("project_roadmap_empty")}</p>
+          <button
+            type="button"
+            onClick={generateRoadmap}
+            className="bg-yellow-400 border-4 border-black font-black uppercase px-5 py-2.5 inline-flex items-center gap-2"
+            style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
+          >
+            <Sparkles className="w-4 h-4" /> {t("project_roadmap_generate")}
+          </button>
+        </div>
       ) : (
-        <div className="space-y-3">
-          {steps.map((step, i) => (
-            <div
-              key={i}
-              className="border-4 border-black bg-white p-5 flex gap-4"
-              style={{ boxShadow: "6px 6px 0px 0px rgba(0,0,0,1)" }}
-            >
-              <span className="bg-black text-white font-black text-lg w-10 h-10 flex items-center justify-center flex-shrink-0">
-                {i + 1}
-              </span>
-              <div className="space-y-2 min-w-0">
-                <p className="font-black uppercase text-lg leading-tight">{step.title}</p>
-                <p className="font-bold text-sm text-black/70 leading-relaxed">{step.description}</p>
-                <div className="flex gap-2 flex-wrap">
-                  {step.timeframe && (
-                    <span className="bg-yellow-400 border-[3px] border-black font-black text-[11px] uppercase px-2 py-0.5 flex items-center gap-1">
-                      <Clock className="w-3 h-3" /> {step.timeframe}
-                    </span>
-                  )}
-                  {step.cost && (
-                    <span className="bg-blue-400 border-[3px] border-black font-black text-[11px] uppercase px-2 py-0.5 flex items-center gap-1">
-                      <Wallet className="w-3 h-3" /> {step.cost}
-                    </span>
+        <ol className="space-y-3">
+          {steps.map((step, i) => {
+            const isDone = Boolean(step.done);
+            const isCurrent = i === nextIndex;
+            return (
+              <li key={i} className="flex gap-3">
+                <div className="flex flex-col items-center">
+                  <button
+                    type="button"
+                    onClick={() => toggleStep(i)}
+                    aria-pressed={isDone}
+                    aria-label={step.title}
+                    className={`w-10 h-10 border-4 border-black flex items-center justify-center font-black flex-shrink-0 ${
+                      isDone ? "bg-green-400" : isCurrent ? "bg-yellow-400" : "bg-white"
+                    }`}
+                    style={{ boxShadow: "3px 3px 0px 0px rgba(0,0,0,1)" }}
+                  >
+                    {isDone ? <Check className="w-5 h-5" /> : i + 1}
+                  </button>
+                  {i < total - 1 && (
+                    <div className={`w-1 flex-1 my-1 ${isDone ? "bg-green-400" : "bg-black/20"}`} />
                   )}
                 </div>
-              </div>
-            </div>
-          ))}
-        </div>
+
+                <div
+                  className={`flex-1 border-4 border-black p-4 mb-1 ${
+                    isDone ? "bg-green-50" : isCurrent ? "bg-yellow-50" : "bg-white"
+                  }`}
+                  style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
+                >
+                  <div className="flex items-start justify-between gap-2 flex-wrap">
+                    <p
+                      className={`font-black uppercase leading-tight ${
+                        isDone ? "line-through text-black/50" : ""
+                      }`}
+                    >
+                      {step.title}
+                    </p>
+                    {isCurrent && (
+                      <span className="bg-yellow-400 border-[3px] border-black font-black text-[10px] uppercase px-2 py-0.5">
+                        {t("project_roadmap_next")}
+                      </span>
+                    )}
+                  </div>
+                  <p className="font-bold text-sm text-black/70 mt-1 leading-relaxed">{step.description}</p>
+                  <div className="flex gap-2 flex-wrap mt-2">
+                    {step.timeframe && (
+                      <span className="bg-yellow-400 border-[3px] border-black font-black text-[11px] uppercase px-2 py-0.5 flex items-center gap-1">
+                        <Clock className="w-3 h-3" /> {step.timeframe}
+                      </span>
+                    )}
+                    {step.cost && (
+                      <span className="bg-blue-400 border-[3px] border-black font-black text-[11px] uppercase px-2 py-0.5 flex items-center gap-1">
+                        <Wallet className="w-3 h-3" /> {step.cost}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
       )}
 
       <div
@@ -227,24 +303,30 @@ Create this perfect prompt as one coherent paragraph.`,
         )}
       </div>
 
-      <div className="flex gap-4 flex-wrap">
-        <button
-          type="button"
-          onClick={onBack}
-          className="bg-white border-4 border-black font-black uppercase px-5 py-4 flex items-center gap-2"
-          style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
-        >
-          <ArrowLeft className="w-5 h-5" /> {t("back")}
-        </button>
-        <button
-          type="button"
-          onClick={onNewIdea}
-          className="flex-1 bg-pink-400 border-4 border-black font-black text-xl py-4 uppercase flex items-center justify-center gap-3 min-w-[240px]"
-          style={{ boxShadow: "6px 6px 0px 0px rgba(0,0,0,1)" }}
-        >
-          {t("new_idea")} <Sparkles className="w-6 h-6" />
-        </button>
-      </div>
+      {(onBack || onNewIdea) && (
+        <div className="flex gap-4 flex-wrap">
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              className="bg-white border-4 border-black font-black uppercase px-5 py-4 flex items-center gap-2"
+              style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
+            >
+              <ArrowLeft className="w-5 h-5" /> {t("back")}
+            </button>
+          )}
+          {onNewIdea && (
+            <button
+              type="button"
+              onClick={onNewIdea}
+              className="flex-1 bg-pink-400 border-4 border-black font-black text-xl py-4 uppercase flex items-center justify-center gap-3 min-w-[240px]"
+              style={{ boxShadow: "6px 6px 0px 0px rgba(0,0,0,1)" }}
+            >
+              {t("new_idea")} <Sparkles className="w-6 h-6" />
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

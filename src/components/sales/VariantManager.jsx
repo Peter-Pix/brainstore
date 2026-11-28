@@ -3,6 +3,7 @@ import { Check, Loader2, Trash2 } from "lucide-react";
 export default function VariantManager({
   t,
   variants,
+  activeId,
   selected,
   onToggleSelect,
   onLoad,
@@ -25,7 +26,12 @@ export default function VariantManager({
           {variants.map((variant) => {
             const isSelected = selected.includes(variant.id);
             return (
-              <div key={variant.id} className="flex items-center gap-2 border-[3px] border-black p-2">
+              <div
+                key={variant.id}
+                className={`flex items-center gap-2 border-[3px] border-black p-2 ${
+                  activeId === variant.id ? "bg-yellow-100" : "bg-white"
+                }`}
+              >
                 <button
                   type="button"
                   onClick={() => onToggleSelect(variant)}

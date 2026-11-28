@@ -171,6 +171,12 @@ Respond JSON:
         verdict: selectedIdea.verdict,
         verdict_reason: selectedIdea.verdict_reason,
         marketing_ideas: marketingData.marketing_tactics,
+        marketing_data: {
+          tactics: marketingData.marketing_tactics || [],
+          usps: marketingData.usps || [],
+          viral_ideas: marketingData.viral_ideas || [],
+          channels: marketingData.channels || [],
+        },
         status: "marketing",
       });
       setSessionId(created.id);

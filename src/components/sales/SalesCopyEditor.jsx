@@ -17,7 +17,7 @@ function RefineButton({ t, field, label, onRefine, refining }) {
   );
 }
 
-export default function SalesCopyEditor({ t, copy, onFieldChange, onCtaChange, onSave, saving, onRefine, refining }) {
+export default function SalesCopyEditor({ t, copy, onFieldChange, onCtaChange, onSave, saving, onRefine, refining, updateMode }) {
   const ctaCount = copy.ctas?.length || 0;
 
   return (
@@ -48,7 +48,7 @@ export default function SalesCopyEditor({ t, copy, onFieldChange, onCtaChange, o
             className="bg-green-400 border-4 border-black font-black uppercase text-sm px-3 py-2 disabled:opacity-50"
             style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
           >
-            {saving ? t("generating") : t("sales_save_variant")}
+            {saving ? t("generating") : updateMode ? t("sales_update_variant") : t("sales_save_variant")}
           </button>
         </div>
       </div>
