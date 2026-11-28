@@ -97,7 +97,7 @@ Be critical, concrete and sober. No generic phrases, no hype.`,
       setIdeas(result.ideas);
       setStep("ideas");
     } catch (error) {
-      toast.error(t("generating"));
+      toast.error(t("error_generic"));
     }
     setLoading(false);
   };
@@ -182,7 +182,7 @@ Respond JSON:
       setSessionId(created.id);
       setStep("sales");
     } catch (error) {
-      toast.error(t("generating"));
+      toast.error(t("error_generic"));
     }
     setStartingSales(false);
   };

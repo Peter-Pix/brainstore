@@ -10,14 +10,23 @@ const LEVEL_STYLES = {
   high: "bg-red-400",
 };
 
+const AUDIENCE_MAX_LENGTH = 46;
+
+const firstAudience = (value) =>
+  (value || "").split(/[;,]/)[0].replace(/\s+/g, " ").trim();
+
 function topAudiences(sessions, limit = 3) {
   const map = new Map();
   sessions.forEach((session) => {
-    const raw = (session.target_audience || "").split(/[,;.]/)[0].trim();
-    if (!raw) return;
-    const key = raw.toLowerCase();
+    const full = firstAudience(session.target_audience);
+    if (!full) return;
+    const label =
+      full.length > AUDIENCE_MAX_LENGTH
+        ? `${full.slice(0, AUDIENCE_MAX_LENGTH - 1).trimEnd()}…`
+        : full;
+    const key = full.toLowerCase();
     const current = map.get(key);
-    map.set(key, { label: current?.label || raw, count: (current?.count || 0) + 1 });
+    map.set(key, { label: current?.label || label, full, count: (current?.count || 0) + 1 });
   });
   return [...map.values()].sort((a, b) => b.count - a.count).slice(0, limit);
 }
@@ -118,7 +127,9 @@ export default function StatsOverview({ t }) {
               {data.audiences.map((audience) => (
                 <div key={audience.label}>
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-bold text-xs leading-tight line-clamp-1">{audience.label}</p>
+                    <p className="font-bold text-xs leading-tight line-clamp-1" title={audience.full}>
+                      {audience.label}
+                    </p>
                     <span className="font-black text-[10px] bg-black text-white px-1.5 flex-shrink-0">
                       {audience.count}
                     </span>

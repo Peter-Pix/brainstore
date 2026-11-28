@@ -6,6 +6,7 @@ import { getT } from "@/lib/translations";
 import { loadSettings } from "@/lib/SettingsContext";
 import PageShell from "@/components/layout/PageShell";
 import PageHeader from "@/components/layout/PageHeader";
+import GuideCard from "@/components/settings/GuideCard";
 
 export default function SettingsPage() {
   const [settings, setSettings] = useState(loadSettings());
@@ -44,6 +45,8 @@ export default function SettingsPage() {
         />
 
         <div className="space-y-6">
+          <GuideCard t={t} />
+
           {/* Language */}
           <motion.div
             className="border-4 border-black bg-white p-6"

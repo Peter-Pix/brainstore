@@ -120,7 +120,7 @@ Create this perfect prompt as one coherent paragraph.`,
       setPrompt(result.prompt);
       await persist({ final_prompt: result.prompt, status: "completed" });
     } catch (error) {
-      toast.error(t("generating_prompt"));
+      toast.error(t("error_generic"));
     }
     setPromptLoading(false);
   };

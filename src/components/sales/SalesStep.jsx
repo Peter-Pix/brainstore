@@ -270,7 +270,7 @@ Return JSON { value } with the new text only.`,
       }
       toast.success(t("sales_refined"));
     } catch (error) {
-      toast.error(t("generating"));
+      toast.error(t("error_generic"));
     }
     setRefining((prev) => ({ ...prev, [field]: false }));
   };
