@@ -140,6 +140,7 @@ export default function ProjectDetail() {
               sessionId={session.id}
               initialAbPlan={session.ab_test_plan || ""}
               constitution={session.board_master || ""}
+              onUpdate={updateSession}
             />
           </TabsContent>
 

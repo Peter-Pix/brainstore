@@ -3,9 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { Loader2, Save, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { BOARD_SEATS, DEFAULT_ROLES, getCharacter } from "@/lib/board";
-
-const languageName = (language) =>
-  language === "cs" ? "Czech" : language === "pl" ? "Polish" : "English";
+import { languageName } from "@/lib/ai";
 
 const MASTER_HEADINGS = {
   cs: "1) Zákazník a bolest, kterou řešíme, 2) Nabídka, cena a monetizace, 3) Positioning a pravidla komunikace, 4) Technické zásady a rozsah první verze, 5) Rizika a guardrails, 6) Otevřené otázky, 7) Metriky úspěchu",

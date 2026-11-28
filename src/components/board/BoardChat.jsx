@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { Loader2, Send, Users } from "lucide-react";
 import { toast } from "sonner";
 import { DEFAULT_ROLES, getSeat } from "@/lib/board";
-import { askManager } from "@/lib/boardAsk";
+import { runManagerTurn } from "@/lib/boardAsk";
 
 export default function BoardChat({ session, seat, character, t, language, onUpdate, onAskAll, askingAll }) {
   const [messages, setMessages] = useState([]);
@@ -32,16 +32,7 @@ export default function BoardChat({ session, seat, character, t, language, onUpd
     setSending(true);
     setInput("");
     try {
-      const userMessage = await base44.entities.BoardMessage.create({
-        session_id: session.id,
-        seat,
-        character: character.name,
-        role: "user",
-        content: text,
-      });
-      setMessages((prev) => [...prev, userMessage]);
-
-      const result = await askManager({
+      const { section, managerMessage } = await runManagerTurn({
         session,
         seatDef,
         character,
@@ -50,17 +41,11 @@ export default function BoardChat({ session, seat, character, t, language, onUpd
         history: messages.slice(-14),
         language,
         t,
+        onUserMessage: (message) => setMessages((prev) => [...prev, message]),
       });
 
-      const managerMessage = await base44.entities.BoardMessage.create({
-        session_id: session.id,
-        seat,
-        character: character.name,
-        role: "manager",
-        content: result.reply,
-      });
       setMessages((prev) => [...prev, managerMessage]);
-      if (result.section) await onUpdate({ [seatDef.sectionField]: result.section });
+      if (section) await onUpdate({ [seatDef.sectionField]: section });
     } catch (error) {
       toast.error(t("board_error"));
     }

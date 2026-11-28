@@ -4,11 +4,9 @@ import { Loader2, ArrowRight, ArrowLeft, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import SalesCopyEditor from "@/components/sales/SalesCopyEditor";
 import VariantManager from "@/components/sales/VariantManager";
+import { constitutionBlock, languageName } from "@/lib/ai";
 
-const languageName = (language) =>
-  language === "cs" ? "Czech" : language === "pl" ? "Polish" : "English";
-
-export default function SalesStep({ t, language, idea, marketing, sessionId, initialAbPlan, constitution, onBack, onNext }) {
+export default function SalesStep({ t, language, idea, marketing, sessionId, initialAbPlan, constitution, onUpdate, onBack, onNext }) {
   const [copy, setCopy] = useState(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -30,6 +28,17 @@ export default function SalesStep({ t, language, idea, marketing, sessionId, ini
       }
     });
   }, []);
+
+  const toPayload = (data) => ({
+    session_id: sessionId,
+    headline: data.headline || "",
+    subheadline: data.subheadline || "",
+    body: data.body || "",
+    ctas: data.ctas || [],
+    offer: data.offer || "",
+    psychology: data.psychology || [],
+    us_market: data.us_market || "",
+  });
 
   const loadVariants = async () => {
     const page = await base44.entities.SalesVariant.filter(
@@ -57,7 +66,7 @@ Market gap: ${idea.market_gap || "not specified"}
 Competition: ${idea.competition || "not specified"}
 Best sales channel: ${idea.best_sales_channel || "not specified"}
 USPs: ${(marketing?.usps || []).join("; ") || "not specified"}
-${constitution ? `\nPROJECT CONSTITUTION (binding decisions of the board, follow them):\n${constitution}\n` : ""}
+${constitutionBlock(constitution)}
 RULES:
 - The copy must be ready to paste into a sales page, in the buyer's own language and words.
 - At least 4 calls to action spread through the page: hero, after the benefits, after the proof, at the final offer. Each CTA short, imperative, with a reason to act now.
@@ -79,7 +88,7 @@ Return JSON with: headline, subheadline, body (the whole page copy), ctas (array
           }
         }
       });
-      setCopy({
+      const nextCopy = {
         headline: result.headline || "",
         subheadline: result.subheadline || "",
         body: result.body || "",
@@ -87,7 +96,16 @@ Return JSON with: headline, subheadline, body (the whole page copy), ctas (array
         offer: result.offer || "",
         psychology: result.psychology || [],
         us_market: result.us_market || "",
+      };
+      setCopy(nextCopy);
+
+      // Store the generated copy right away: it survives a tab switch and is never paid for twice.
+      const created = await base44.entities.SalesVariant.create({
+        ...toPayload(nextCopy),
+        label: `Varianta ${String.fromCharCode(65 + variants.length)}`,
       });
+      setVariants((prev) => [created, ...prev]);
+      setActiveId(created.id);
     } catch (error) {
       setFailed(true);
     }
@@ -105,16 +123,7 @@ Return JSON with: headline, subheadline, body (the whole page copy), ctas (array
   const saveVariant = async () => {
     if (!copy) return;
     setSaving(true);
-    const payload = {
-      session_id: sessionId,
-      headline: copy.headline || "",
-      subheadline: copy.subheadline || "",
-      body: copy.body || "",
-      ctas: copy.ctas || [],
-      offer: copy.offer || "",
-      psychology: copy.psychology || [],
-      us_market: copy.us_market || "",
-    };
+    const payload = toPayload(copy);
 
     if (activeId) {
       const updated = await base44.entities.SalesVariant.update(activeId, payload);
@@ -187,7 +196,8 @@ Return a short, concrete plan: hypothesis, exactly what is being tested, primary
       }
     });
     setAbPlan(result.plan);
-    await base44.entities.IdeaSession.update(sessionId, { ab_test_plan: result.plan });
+    if (onUpdate) await onUpdate({ ab_test_plan: result.plan });
+    else await base44.entities.IdeaSession.update(sessionId, { ab_test_plan: result.plan });
     setAbLoading(false);
     toast.success(t("sales_ab_saved"));
   };
@@ -203,7 +213,7 @@ CTAs: ${(copy.ctas || []).map((cta, i) => `${i + 1}. ${cta}`).join(" ")}
 Offer: ${copy.offer || ""}`;
 
     const base = `You are an elite direct-response salesperson refining your own sales page. You are NOT writing a new page: the product, the promise, the offer and the structure stay exactly the same. You only make the existing copy better. Language: ${languageName(language)}. Product: ${idea.title}.
-${constitution ? `\nPROJECT CONSTITUTION (binding):\n${constitution}\n` : ""}
+${constitutionBlock(constitution)}
 CURRENT COPY:
 ${context}
 `;

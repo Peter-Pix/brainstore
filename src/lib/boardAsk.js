@@ -1,8 +1,15 @@
 import { base44 } from "@/api/base44Client";
 import { BOARD_SEATS, getCharacter } from "@/lib/board";
+import { languageName } from "@/lib/ai";
 
-export const languageName = (language) =>
-  language === "cs" ? "Czech" : language === "pl" ? "Polish" : "English";
+export const createBoardMessage = (sessionId, seatDef, character, role, content) =>
+  base44.entities.BoardMessage.create({
+    session_id: sessionId,
+    seat: seatDef.id,
+    character: character.name,
+    role,
+    content,
+  });
 
 export const askManager = async ({ session, seatDef, character, roles, text, history, language, t }) => {
   const others = BOARD_SEATS.filter((seat) => seat.id !== seatDef.id)
@@ -65,4 +72,28 @@ Return JSON { reply, section }.`,
       }
     }
   });
+};
+
+// One full board turn: stores the founder's message, asks the manager, stores the reply.
+export const runManagerTurn = async ({ onUserMessage, ...params }) => {
+  const userMessage = await createBoardMessage(
+    params.session.id,
+    params.seatDef,
+    params.character,
+    "user",
+    params.text
+  );
+  if (onUserMessage) onUserMessage(userMessage);
+
+  const result = await askManager(params);
+
+  const managerMessage = await createBoardMessage(
+    params.session.id,
+    params.seatDef,
+    params.character,
+    "manager",
+    result.reply
+  );
+
+  return { ...result, userMessage, managerMessage };
 };

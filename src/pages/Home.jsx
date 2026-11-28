@@ -170,7 +170,6 @@ Respond JSON:
         difficulty: selectedIdea.difficulty,
         verdict: selectedIdea.verdict,
         verdict_reason: selectedIdea.verdict_reason,
-        marketing_ideas: marketingData.marketing_tactics,
         marketing_data: {
           tactics: marketingData.marketing_tactics || [],
           usps: marketingData.usps || [],

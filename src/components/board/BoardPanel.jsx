@@ -2,7 +2,7 @@ import { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
 import { BOARD_CHARACTERS, BOARD_SEATS, DEFAULT_ROLES, getCharacter } from "@/lib/board";
-import { askManager } from "@/lib/boardAsk";
+import { runManagerTurn } from "@/lib/boardAsk";
 import BoardChat from "@/components/board/BoardChat";
 import BoardDocument from "@/components/board/BoardDocument";
 
@@ -22,38 +22,24 @@ export default function BoardPanel({ session, t, language, onUpdate }) {
     setAskingAll(true);
     try {
       for (const seatDef of BOARD_SEATS) {
-        const member = getCharacter(seatDef.id, roles);
+        // Read the project again so each manager answers with what the previous seats just wrote.
+        const fresh = await base44.entities.IdeaSession.get(session.id);
+        const freshRoles = { ...DEFAULT_ROLES, ...(fresh.board_roles || {}) };
+        const member = getCharacter(seatDef.id, freshRoles);
         const page = await base44.entities.BoardMessage.filter(
           { session_id: session.id, seat: seatDef.id },
           { sort: "created_date", limit: 100 }
         );
-        const history = (page.items || []).slice(-14);
 
-        await base44.entities.BoardMessage.create({
-          session_id: session.id,
-          seat: seatDef.id,
-          character: member.name,
-          role: "user",
-          content: text,
-        });
-
-        const result = await askManager({
-          session,
+        const result = await runManagerTurn({
+          session: fresh,
           seatDef,
           character: member,
-          roles,
+          roles: freshRoles,
           text,
-          history,
+          history: (page.items || []).slice(-14),
           language,
           t,
-        });
-
-        await base44.entities.BoardMessage.create({
-          session_id: session.id,
-          seat: seatDef.id,
-          character: member.name,
-          role: "manager",
-          content: result.reply,
         });
 
         if (result.section) await onUpdate({ [seatDef.sectionField]: result.section });

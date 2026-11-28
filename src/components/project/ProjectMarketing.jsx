@@ -2,9 +2,7 @@ import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Loader2, Plus, RefreshCw, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-
-const languageName = (language) =>
-  language === "cs" ? "Czech" : language === "pl" ? "Polish" : "English";
+import { constitutionBlock, languageName } from "@/lib/ai";
 
 const SECTIONS = [
   { key: "tactics", titleKey: "tactics_title", color: "bg-pink-400", count: 6 },
@@ -81,7 +79,7 @@ Monetization: ${session.monetization || "-"}
 Market gap: ${session.market_gap || "-"}
 Competition: ${session.competition || "-"}
 Best sales channel: ${session.best_sales_channel || "-"}
-${constitution ? `\nPROJECT CONSTITUTION (binding decisions of the board, follow them):\n${constitution}\n` : ""}
+${constitutionBlock(constitution)}
 CURRENT ${SECTION_LABELS[key].toUpperCase()}:
 ${draft[key].filter(Boolean).map((item, i) => `${i + 1}. ${item}`).join("\n") || "empty"}
 
