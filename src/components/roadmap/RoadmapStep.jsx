@@ -13,6 +13,7 @@ export default function RoadmapStep({
   sessionId,
   initialSteps,
   initialPrompt,
+  constitution,
   onUpdate,
   onBack,
   onNewIdea,
@@ -48,7 +49,7 @@ Price level: ${idea.price_level || "not specified"}
 Launch cost estimate: ${idea.cost_estimate || "unknown"} CZK
 Time to first sale: ${idea.time_to_first_sale || "unknown"}
 Best sales channel: ${idea.best_sales_channel || "not specified"}
-
+${constitution ? `\nPROJECT CONSTITUTION (binding decisions of the board, follow them):\n${constitution}\n` : ""}
 RULES:
 - 6 to 10 concrete steps in the right order, from nothing to the first sale and what to do right after it (landing page live, sales page copy, demo video, payments, first outreach, ads, follow-up).
 - Each step: what exactly to do, how long it takes and what it costs in CZK.
@@ -100,7 +101,7 @@ Name: ${idea.title}
 Description: ${idea.description}
 Target audience: ${idea.target_audience}
 Monetization: ${idea.monetization}
-
+${constitution ? `\nPROJECT CONSTITUTION (binding decisions of the board, follow them):\n${constitution}\n` : ""}
 IMPORTANT: The prompt must be:
 - In ${languageName(language)}
 - Extremely detailed and specific

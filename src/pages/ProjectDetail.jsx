@@ -10,6 +10,7 @@ import ProjectOverview from "@/components/project/ProjectOverview";
 import ProjectMarketing from "@/components/project/ProjectMarketing";
 import SalesStep from "@/components/sales/SalesStep";
 import RoadmapStep from "@/components/roadmap/RoadmapStep";
+import BoardPanel from "@/components/board/BoardPanel";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function ProjectDetail() {
@@ -99,10 +100,11 @@ export default function ProjectDetail() {
         <ProjectHeader session={session} t={t} />
 
         <Tabs defaultValue="roadmap">
-          <TabsList className="w-full h-auto grid grid-cols-2 sm:grid-cols-4 gap-2 bg-transparent p-0">
+          <TabsList className="w-full h-auto grid grid-cols-2 sm:grid-cols-5 gap-2 bg-transparent p-0">
             {[
               { value: "roadmap", label: t("project_tab_roadmap") },
               { value: "sales", label: t("project_tab_sales") },
+              { value: "board", label: t("board_tab") },
               { value: "marketing", label: t("project_tab_marketing") },
               { value: "overview", label: t("project_tab_overview") },
             ].map((tab) => (
@@ -124,6 +126,7 @@ export default function ProjectDetail() {
               sessionId={session.id}
               initialSteps={session.roadmap || []}
               initialPrompt={session.final_prompt || ""}
+              constitution={session.board_master || ""}
               onUpdate={updateSession}
             />
           </TabsContent>
@@ -136,7 +139,12 @@ export default function ProjectDetail() {
               marketing={session.marketing_data}
               sessionId={session.id}
               initialAbPlan={session.ab_test_plan || ""}
+              constitution={session.board_master || ""}
             />
+          </TabsContent>
+
+          <TabsContent value="board" className="mt-6">
+            <BoardPanel session={session} t={t} language={language} onUpdate={updateSession} />
           </TabsContent>
 
           <TabsContent value="marketing" className="mt-6">

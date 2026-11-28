@@ -8,7 +8,7 @@ import VariantManager from "@/components/sales/VariantManager";
 const languageName = (language) =>
   language === "cs" ? "Czech" : language === "pl" ? "Polish" : "English";
 
-export default function SalesStep({ t, language, idea, marketing, sessionId, initialAbPlan, onBack, onNext }) {
+export default function SalesStep({ t, language, idea, marketing, sessionId, initialAbPlan, constitution, onBack, onNext }) {
   const [copy, setCopy] = useState(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -57,7 +57,7 @@ Market gap: ${idea.market_gap || "not specified"}
 Competition: ${idea.competition || "not specified"}
 Best sales channel: ${idea.best_sales_channel || "not specified"}
 USPs: ${(marketing?.usps || []).join("; ") || "not specified"}
-
+${constitution ? `\nPROJECT CONSTITUTION (binding decisions of the board, follow them):\n${constitution}\n` : ""}
 RULES:
 - The copy must be ready to paste into a sales page, in the buyer's own language and words.
 - At least 4 calls to action spread through the page: hero, after the benefits, after the proof, at the final offer. Each CTA short, imperative, with a reason to act now.
@@ -203,7 +203,7 @@ CTAs: ${(copy.ctas || []).map((cta, i) => `${i + 1}. ${cta}`).join(" ")}
 Offer: ${copy.offer || ""}`;
 
     const base = `You are an elite direct-response salesperson refining your own sales page. You are NOT writing a new page: the product, the promise, the offer and the structure stay exactly the same. You only make the existing copy better. Language: ${languageName(language)}. Product: ${idea.title}.
-
+${constitution ? `\nPROJECT CONSTITUTION (binding):\n${constitution}\n` : ""}
 CURRENT COPY:
 ${context}
 `;

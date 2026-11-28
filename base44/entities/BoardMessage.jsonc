@@ -1,0 +1,90 @@
+{
+  "name": "BoardMessage",
+  "type": "object",
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "description": "ID projektu (IdeaSession), ke kter\u00e9mu zpr\u00e1va pat\u0159\u00ed"
+    },
+    "seat": {
+      "type": "string",
+      "enum": [
+        "growth",
+        "tech",
+        "critic"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "pink"
+      ],
+      "description": "K\u0159eslo v rad\u011b"
+    },
+    "character": {
+      "type": "string",
+      "description": "Jm\u00e9no charakteru, kter\u00fd zpr\u00e1vu napsal"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "user",
+        "manager"
+      ],
+      "enumColors": [
+        "gray",
+        "green"
+      ],
+      "description": "Kdo zpr\u00e1vu napsal"
+    },
+    "content": {
+      "type": "string",
+      "description": "Text zpr\u00e1vy"
+    }
+  },
+  "required": [
+    "session_id",
+    "seat",
+    "content"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

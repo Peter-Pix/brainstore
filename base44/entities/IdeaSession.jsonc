@@ -151,6 +151,37 @@
       "type": "string",
       "description": "Vedlej\u0161\u00ed v\u00fdstup: prompt pro AI kod\u00e9ra"
     },
+    "board_roles": {
+      "type": "object",
+      "description": "Vybran\u00e9 charaktery jednotliv\u00fdch k\u0159esel rady",
+      "properties": {
+        "growth": {
+          "type": "string"
+        },
+        "tech": {
+          "type": "string"
+        },
+        "critic": {
+          "type": "string"
+        }
+      }
+    },
+    "board_growth": {
+      "type": "string",
+      "description": "Z\u00e1pis k\u0159esla prodeje a marketingu"
+    },
+    "board_tech": {
+      "type": "string",
+      "description": "Z\u00e1pis technick\u00e9ho k\u0159esla"
+    },
+    "board_critic": {
+      "type": "string",
+      "description": "Z\u00e1pis k\u0159esla opozice a rizik"
+    },
+    "board_master": {
+      "type": "string",
+      "description": "\u00dastava projektu: na \u010dem se rada shodla"
+    },
     "status": {
       "type": "string",
       "enum": [
