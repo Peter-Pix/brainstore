@@ -23,3 +23,12 @@ export function hasResearch(source) {
   if (!source) return false;
   return RESEARCH_FIELDS.some((key) => Boolean(source[key]));
 }
+
+export function hasChartData(source) {
+  return Number(source?.cost_estimate) > 0 && Number(source?.profit_potential) > 0;
+}
+
+export function formatMoney(value, unit) {
+  if (typeof value !== "number" || !isFinite(value)) return "-";
+  return `${new Intl.NumberFormat("cs-CZ").format(Math.round(value))} ${unit}`;
+}

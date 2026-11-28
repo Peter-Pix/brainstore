@@ -46,6 +46,8 @@ For every idea fill in:
 - price_level: realistic price level, e.g. "49 USD/month per user" or a range with reasoning
 - ideal_buyer: who actually buys and who decides about the purchase
 - time_to_first_sale: how fast one can realistically go from zero to the first sale, e.g. "2-4 weeks"
+- cost_estimate: realistic one-time cost to launch from zero, in CZK, as a plain number only (development, tools, first marketing)
+- profit_potential: realistic profit in the first year, in CZK, as a plain number only
 - verdict: "high", "medium" or "low" based on the chance of profit
 - verdict_reason: one sentence explaining the verdict
 
@@ -71,6 +73,8 @@ Be critical, concrete and sober. No generic phrases, no hype.`,
                   price_level: { type: "string" },
                   ideal_buyer: { type: "string" },
                   time_to_first_sale: { type: "string" },
+                  cost_estimate: { type: "number" },
+                  profit_potential: { type: "number" },
                   verdict: { type: "string", enum: ["high", "medium", "low"] },
                   verdict_reason: { type: "string" }
                 }
@@ -178,6 +182,8 @@ Create this perfect prompt as one coherent paragraph.`,
         price_level: selectedIdea.price_level,
         ideal_buyer: selectedIdea.ideal_buyer,
         time_to_first_sale: selectedIdea.time_to_first_sale,
+        cost_estimate: selectedIdea.cost_estimate,
+        profit_potential: selectedIdea.profit_potential,
         verdict: selectedIdea.verdict,
         verdict_reason: selectedIdea.verdict_reason,
         marketing_ideas: marketingData.marketing_tactics,

@@ -38,6 +38,14 @@
       "type": "string",
       "description": "Odhad cesty od nuly k prvn\u00edmu prodeji"
     },
+    "cost_estimate": {
+      "type": "number",
+      "description": "Odhadovan\u00e9 n\u00e1klady na spu\u0161t\u011bn\u00ed od nuly (K\u010d)"
+    },
+    "profit_potential": {
+      "type": "number",
+      "description": "Realistick\u00fd zisk za prvn\u00ed rok (K\u010d)"
+    },
     "verdict": {
       "type": "string",
       "enum": [
