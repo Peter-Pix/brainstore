@@ -6,6 +6,11 @@
       "type": "string",
       "description": "N\u00e1zev \u0161ablony"
     },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Voliteln\u00fd popis \u0161ablony pro vyhled\u00e1va\u010de a AI n\u00e1stroje"
+    },
     "context": {
       "type": "string",
       "description": "Ulo\u017een\u00e9 zad\u00e1n\u00ed / filtry pro brainstorming"

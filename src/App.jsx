@@ -14,6 +14,8 @@ import Archive from './pages/Archive';
 import ProjectDetail from './pages/ProjectDetail';
 import SettingsPage from './pages/Settings';
 import Landing from './pages/Landing';
+import About from './pages/About';
+import Contact from './pages/Contact';
 import NavBar from './components/NavBar';
 import { loadSettings } from './lib/SettingsContext';
 
@@ -79,6 +81,8 @@ const AuthenticatedApp = () => {
           </LayoutWrapper>
         } />
         <Route path="/nastaveni" element={<SettingsPage />} />
+        <Route path="/o-aplikaci" element={<LayoutWrapper currentPageName="o-aplikaci"><About /></LayoutWrapper>} />
+        <Route path="/kontakt" element={<LayoutWrapper currentPageName="kontakt"><Contact /></LayoutWrapper>} />
         <Route path="/uvod" element={<Landing />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>

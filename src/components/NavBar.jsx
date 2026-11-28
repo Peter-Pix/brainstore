@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Lightbulb, Archive, Settings, Globe } from "lucide-react";
+import { Lightbulb, Archive, Settings, Globe, Info, Mail } from "lucide-react";
 import { getT } from "@/lib/translations";
 
 export default function NavBar({ language }) {
@@ -10,6 +10,8 @@ export default function NavBar({ language }) {
     { to: "/", label: t("nav_home"), icon: Lightbulb },
     { to: "/archiv", label: t("nav_archive"), icon: Archive },
     { to: "/nastaveni", label: t("nav_settings"), icon: Settings },
+    { to: "/o-aplikaci", label: t("nav_about"), icon: Info },
+    { to: "/kontakt", label: t("nav_contact"), icon: Mail },
     { to: "/uvod", label: "WEB", icon: Globe },
   ];
 

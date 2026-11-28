@@ -4,6 +4,8 @@ export const translations = {
     nav_home: "Generátor",
     nav_archive: "Archiv",
     nav_settings: "Nastavení",
+    nav_about: "O aplikaci",
+    nav_contact: "Kontakt",
 
     // Home - header
     app_title: "GENERÁTOR",
@@ -419,6 +421,8 @@ export const translations = {
     nav_home: "Generator",
     nav_archive: "Archiwum",
     nav_settings: "Ustawienia",
+    nav_about: "O aplikacji",
+    nav_contact: "Kontakt",
 
     app_title: "GENERATOR",
     app_subtitle: "Od pomysłu do pierwszej sprzedaży → Pomysł → Teksty sprzedażowe → Roadmapa",
@@ -823,6 +827,8 @@ export const translations = {
     nav_home: "Generator",
     nav_archive: "Archive",
     nav_settings: "Settings",
+    nav_about: "About",
+    nav_contact: "Contact",
 
     app_title: "GENERATOR",
     app_subtitle: "From idea to first sale → Idea → Sales copy → Roadmap",
