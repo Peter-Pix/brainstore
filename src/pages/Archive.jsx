@@ -7,6 +7,7 @@ import { getT } from "@/lib/translations";
 import { loadSettings } from "@/lib/SettingsContext";
 import { verdictLabel } from "@/lib/research";
 import ArchiveCard from "@/components/archive/ArchiveCard";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import PageShell from "@/components/layout/PageShell";
 import PageHeader from "@/components/layout/PageHeader";
 
@@ -16,6 +17,7 @@ export default function ArchivePage() {
   const [editingId, setEditingId] = useState(null);
   const [editData, setEditData] = useState({});
   const [openDetail, setOpenDetail] = useState({});
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [query, setQuery] = useState("");
   const language = loadSettings().language;
   const t = getT(language);
@@ -31,10 +33,11 @@ export default function ArchivePage() {
     setLoading(false);
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm(t("confirm_delete"))) return;
-    await base44.entities.IdeaSession.delete(id);
-    setSessions((prev) => prev.filter((s) => s.id !== id));
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    await base44.entities.IdeaSession.delete(deleteTarget.id);
+    setSessions((prev) => prev.filter((s) => s.id !== deleteTarget.id));
+    setDeleteTarget(null);
     toast.success(t("delete_success"));
   };
 
@@ -205,7 +208,7 @@ export default function ArchivePage() {
                   onStartEdit={() => startEdit(session)}
                   onSaveEdit={saveEdit}
                   onCancelEdit={() => setEditingId(null)}
-                  onDelete={() => handleDelete(session.id)}
+                  onDelete={() => setDeleteTarget(session)}
                   onExport={() => exportTxt(session)}
                   detailOpen={Boolean(openDetail[session.id])}
                   onToggleDetail={() =>
@@ -217,6 +220,18 @@ export default function ArchivePage() {
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title={t("confirm_delete_title")}
+        description={t("confirm_delete")}
+        confirmLabel={t("delete")}
+        cancelLabel={t("cancel")}
+        onConfirm={confirmDelete}
+      />
     </PageShell>
   );
 }
