@@ -6,13 +6,14 @@ import { queryClientInstance } from '@/lib/query-client'
 import VisualEditAgent from '@/lib/VisualEditAgent'
 import NavigationTracker from '@/lib/NavigationTracker'
 import { pagesConfig } from './pages.config'
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import Archive from './pages/Archive';
 import ProjectDetail from './pages/ProjectDetail';
 import SettingsPage from './pages/Settings';
+import Landing from './pages/Landing';
 import NavBar from './components/NavBar';
 import { loadSettings } from './lib/SettingsContext';
 
@@ -26,6 +27,7 @@ const LayoutWrapper = ({ children, currentPageName }) => Layout ?
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, isAuthenticated, navigateToLogin } = useAuth();
+  const location = useLocation();
 
   // Show loading spinner while checking app public settings or auth
   if (isLoadingPublicSettings || isLoadingAuth) {
@@ -52,7 +54,7 @@ const AuthenticatedApp = () => {
 
   return (
     <>
-      <NavBar language={language} />
+      {location.pathname !== "/uvod" && <NavBar language={language} />}
       <Routes>
         <Route path="/" element={
           <LayoutWrapper currentPageName={mainPageKey}>
@@ -77,6 +79,7 @@ const AuthenticatedApp = () => {
           </LayoutWrapper>
         } />
         <Route path="/nastaveni" element={<SettingsPage />} />
+        <Route path="/uvod" element={<Landing />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </>
