@@ -9,14 +9,15 @@ const DIFFICULTY_STYLES = {
   high: "bg-red-400",
 };
 
-function IconButton({ onClick, label, color, children }) {
+function IconButton({ onClick, label, color, children, disabled }) {
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={disabled ? undefined : onClick}
+      disabled={disabled}
       aria-label={label}
       title={label}
-      className={`${color} w-9 h-9 border-[3px] border-black flex items-center justify-center transition-transform hover:translate-x-[1px] hover:translate-y-[1px] active:translate-x-[2px] active:translate-y-[2px]`}
+      className={`${color} w-9 h-9 border-[3px] border-black flex items-center justify-center transition-transform disabled:opacity-30 disabled:cursor-not-allowed enabled:hover:translate-x-[1px] enabled:hover:translate-y-[1px] enabled:active:translate-x-[2px] enabled:active:translate-y-[2px]`}
       style={{ boxShadow: "2px 2px 0px 0px rgba(0,0,0,1)" }}
     >
       {children}
@@ -47,7 +48,7 @@ export default function ArchiveCard({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ delay: index * 0.05 }}
-      className={`flex flex-col border-4 border-black ${selected ? "bg-yellow-50" : "bg-white"} ${isEditing ? "sm:col-span-2" : ""}`}
+      className={`flex flex-col h-full border-4 border-black ${selected ? "bg-yellow-50" : "bg-white"} ${isEditing ? "sm:col-span-2" : ""}`}
       style={{ boxShadow: selected ? "8px 8px 0px 0px #facc15" : "8px 8px 0px 0px rgba(0,0,0,1)" }}
     >
       <div className="flex items-start justify-between gap-3 p-5 pb-0">
@@ -126,10 +127,10 @@ export default function ArchiveCard({
         <>
           <div className="p-5 flex-1">
             <Link to={`/projekt/${session.id}`} className="block group">
-              <h2 className="text-xl font-black uppercase leading-tight line-clamp-2 mb-2 group-hover:underline decoration-4 underline-offset-4">
+              <h2 className="text-lg sm:text-xl font-black uppercase leading-snug line-clamp-2 mb-2 break-words group-hover:underline decoration-4 underline-offset-4">
                 {session.idea_title}
               </h2>
-              <p className="font-bold text-sm text-black/60 line-clamp-2">
+              <p className="font-bold text-sm text-black/55 leading-relaxed break-words">
                 {session.idea_description || "—"}
               </p>
             </Link>
@@ -145,11 +146,14 @@ export default function ArchiveCard({
               {t("project_open")} <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
             <div className="ml-auto flex items-center gap-2">
-              {session.final_prompt && (
-                <IconButton onClick={onExport} label={t("export_txt")} color="bg-blue-400">
-                  <Download className="w-4 h-4" />
-                </IconButton>
-              )}
+              <IconButton
+                onClick={onExport}
+                label={t("export_txt")}
+                color="bg-blue-400"
+                disabled={!session.final_prompt}
+              >
+                <Download className="w-4 h-4" />
+              </IconButton>
               <IconButton onClick={onStartEdit} label={t("edit")} color="bg-yellow-400">
                 <Edit3 className="w-4 h-4" />
               </IconButton>

@@ -4,10 +4,6 @@ export default function Layout({ children }) {
   return (
     <div className="min-h-screen">
       <style>{`
-        * {
-          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", sans-serif;
-        }
-        
         body {
           background: #FAFAF9;
         }

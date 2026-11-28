@@ -277,7 +277,7 @@ export default function ArchivePage() {
             </button>
           </motion.div>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 items-start">
+          <div className="grid gap-6 sm:grid-cols-2">
             <AnimatePresence initial={false}>
               {sorted.map((session, i) => (
                 <ArchiveCard
