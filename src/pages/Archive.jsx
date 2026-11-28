@@ -9,6 +9,7 @@ import { verdictLabel } from "@/lib/research";
 import { defaultFilters, matchesFilters, sortSessions } from "@/lib/archive";
 import ArchiveCard from "@/components/archive/ArchiveCard";
 import ArchiveFilters from "@/components/archive/ArchiveFilters";
+import InvestorPanel from "@/components/archive/InvestorPanel";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import PageShell from "@/components/layout/PageShell";
 import PageHeader from "@/components/layout/PageHeader";
@@ -194,6 +195,10 @@ export default function ArchivePage() {
             shown={filtered.length}
             total={sessions.length}
           />
+        )}
+
+        {!loading && sessions.length > 0 && (
+          <InvestorPanel sessions={sessions} t={t} language={language} />
         )}
 
         {!loading && sessions.length > 0 && (
