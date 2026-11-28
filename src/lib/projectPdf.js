@@ -3,7 +3,7 @@ import html2canvas from "html2canvas";
 
 const PAGE_W = 794; // A4 width at 96 dpi
 const PAGE_H = 1123; // A4 height at 96 dpi
-const TOP = 52; // top margin on pages after the first
+const TOP = 66; // room for the running header on every page
 const BOTTOM = 76; // room for the footer
 const SCALE = 2;
 const SIDE = 48;
@@ -49,7 +49,7 @@ const planPages = (blocks) => {
   while (i < blocks.length) {
     const first = pages.length === 0;
     const start = first ? 0 : blocks[i].top;
-    const limit = PAGE_H - BOTTOM - (first ? 0 : TOP);
+    const limit = PAGE_H - BOTTOM - TOP;
     let j = i;
     while (j < blocks.length) {
       if (j > i && blocks[j].pageBreakBefore) break;
@@ -64,17 +64,23 @@ const planPages = (blocks) => {
   return pages;
 };
 
-const drawFooter = (ctx, title, index, total) => {
-  const y = (PAGE_H - 38) * SCALE;
-  ctx.fillStyle = "#0a0a0a";
-  ctx.fillRect(SIDE * SCALE, y - 16 * SCALE, (PAGE_W - SIDE * 2) * SCALE, 2 * SCALE);
-  ctx.fillStyle = "#4b4b46";
-  ctx.font = `700 ${10 * SCALE}px 'Space Grotesk', Inter, sans-serif`;
+const drawHeaderFooter = (ctx, { brand, meta, footer }, index) => {
+  ctx.fillStyle = "#6b6a64";
   ctx.textBaseline = "middle";
+  ctx.font = `700 ${10 * SCALE}px Inter, system-ui, sans-serif`;
   ctx.textAlign = "left";
-  ctx.fillText(`BRAINSTORE   ·   ${String(title || "").toUpperCase()}`, SIDE * SCALE, y + 4 * SCALE);
+  ctx.fillText(brand, SIDE * SCALE, 30 * SCALE);
   ctx.textAlign = "right";
-  ctx.fillText(`${index} / ${total}`, (PAGE_W - SIDE) * SCALE, y + 4 * SCALE);
+  ctx.fillText(meta, (PAGE_W - SIDE) * SCALE, 30 * SCALE);
+  ctx.fillStyle = "#e6e4df";
+  ctx.fillRect(SIDE * SCALE, 46 * SCALE, (PAGE_W - SIDE * 2) * SCALE, 1.5 * SCALE);
+
+  ctx.fillStyle = "#6b6a64";
+  ctx.font = `400 ${10 * SCALE}px Inter, system-ui, sans-serif`;
+  ctx.textAlign = "left";
+  ctx.fillText(footer, SIDE * SCALE, (PAGE_H - 38) * SCALE);
+  ctx.textAlign = "right";
+  ctx.fillText(String(index), (PAGE_W - SIDE) * SCALE, (PAGE_H - 38) * SCALE);
 };
 
 export async function exportProjectPdf({ rootId, fileName, title }) {
@@ -90,7 +96,7 @@ export async function exportProjectPdf({ rootId, fileName, title }) {
 
     const slice = await html2canvas(node, {
       scale: SCALE,
-      backgroundColor: "#ffffff",
+      backgroundColor: "#fbfaf8",
       useCORS: true,
       logging: false,
       y: start,
@@ -105,10 +111,18 @@ export async function exportProjectPdf({ rootId, fileName, title }) {
     page.width = PAGE_W * SCALE;
     page.height = PAGE_H * SCALE;
     const ctx = page.getContext("2d");
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = "#fbfaf8";
     ctx.fillRect(0, 0, page.width, page.height);
-    ctx.drawImage(slice, 0, (first ? 0 : TOP) * SCALE);
-    drawFooter(ctx, title, i + 1, pages.length);
+    ctx.drawImage(slice, 0, TOP * SCALE);
+    drawHeaderFooter(
+      ctx,
+      {
+        brand: node.dataset.pdfBrand || "BRAINSTORE",
+        meta: node.dataset.pdfMeta || "",
+        footer: node.dataset.pdfFooter || title || "",
+      },
+      i + 1
+    );
 
     if (i > 0) pdf.addPage();
     pdf.addImage(page.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 210, 297);
