@@ -172,3 +172,10 @@ button:focus-visible {
     font-family: var(--font-heading);
   }
 }
+
+/* Phones: flatter, calmer neo-brutalism so the content stays readable. */
+@media (max-width: 639px) {
+  [style*="box-shadow"] {
+    box-shadow: 2px 2px 0 0 rgba(0, 0, 0, 1) !important;
+  }
+}

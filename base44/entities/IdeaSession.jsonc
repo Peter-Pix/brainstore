@@ -4,7 +4,11 @@
   "properties": {
     "idea_title": {
       "type": "string",
-      "description": "N\u00e1zev AI n\u00e1stroje"
+      "description": "N\u00e1zev projektu"
+    },
+    "business_type": {
+      "type": "string",
+      "description": "Typ podnik\u00e1n\u00ed (AI n\u00e1stroj, 3D tisk, affiliate web, kurz, slu\u017eba...)"
     },
     "idea_description": {
       "type": "string",

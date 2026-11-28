@@ -7,7 +7,7 @@ export const translations = {
 
     // Home - header
     app_title: "GENERÁTOR",
-    app_subtitle: "Vytvoř AI nástroj ve 3 krocích → Nápad → Marketing → Kód",
+    app_subtitle: "Od nápadu k prvnímu prodeji → Nápad → Prodejní texty → Roadmapa",
 
     // Home - feature pills
     feat_fast: "RYCHLE",
@@ -15,11 +15,11 @@ export const translations = {
     feat_precise: "PŘESNĚ",
     feat_precise_desc: "Reálné & zpeněžitelné",
     feat_complete: "KOMPLETNĚ",
-    feat_complete_desc: "Nápad + Marketing + Kód",
+    feat_complete_desc: "Nápad + Prodej + Roadmapa",
 
     // Home - step 1
     step1_title: "KROK 1: TVŮJ KONTEXT",
-    step1_placeholder: "Jaký typ AI nástroje tě zajímá... (nebo nech prázdné pro obecné nápady)",
+    step1_placeholder: "Jaký byznys nebo produkt tě zajímá... (3D tisk, affiliate web, kurzy, AI nástroj – nebo nech prázdné)",
     generate_btn: "GENERUJ NÁPADY",
     generating: "GENERUJI NÁPADY...",
 
@@ -81,6 +81,11 @@ export const translations = {
     // Archive
     archive_title: "ARCHIV",
     archive_subtitle: "Všechny tvé nápady, research a prompty na jednom místě",
+    export_all_pdf: "Vše do PDF",
+    export_all_md: "Vše do .MD",
+    export_done: "Export hotový",
+    pdf_projects: "projektů",
+    pdf_portfolio_title: "Přehled projektů",
     archive_detail: "Detail",
     dash_title: "Přehled",
     dash_saved_ideas: "Uložené nápady",
@@ -416,17 +421,17 @@ export const translations = {
     nav_settings: "Ustawienia",
 
     app_title: "GENERATOR",
-    app_subtitle: "Stwórz narzędzie AI w 3 krokach → Pomysł → Marketing → Kod",
+    app_subtitle: "Od pomysłu do pierwszej sprzedaży → Pomysł → Teksty sprzedażowe → Roadmapa",
 
     feat_fast: "SZYBKO",
     feat_fast_desc: "pomysły w sekundy",
     feat_precise: "PRECYZYJNIE",
     feat_precise_desc: "Realne i monetyzowalne",
     feat_complete: "KOMPLETNIE",
-    feat_complete_desc: "Pomysł + Marketing + Kod",
+    feat_complete_desc: "Pomysł + Sprzedaż + Roadmapa",
 
     step1_title: "KROK 1: TWÓJ KONTEKST",
-    step1_placeholder: "Napisz coś o rodzaju narzędzia AI, które Cię interesuje... (lub zostaw puste dla ogólnych pomysłów)",
+    step1_placeholder: "Jaki biznes lub produkt Cię interesuje... (druk 3D, strona afiliacyjna, kursy, narzędzie AI – albo zostaw puste)",
     generate_btn: "GENERUJ POMYSŁY",
     generating: "GENERUJĘ POMYSŁY...",
 
@@ -481,6 +486,11 @@ export const translations = {
 
     archive_title: "ARCHIWUM",
     archive_subtitle: "Wszystkie Twoje pomysły, research i prompty w jednym miejscu",
+    export_all_pdf: "Wszystko do PDF",
+    export_all_md: "Wszystko do .MD",
+    export_done: "Eksport gotowy",
+    pdf_projects: "projektów",
+    pdf_portfolio_title: "Przegląd projektów",
     archive_detail: "Szczegóły",
     dash_title: "Przegląd",
     dash_saved_ideas: "Zapisane pomysły",
@@ -815,17 +825,17 @@ export const translations = {
     nav_settings: "Settings",
 
     app_title: "GENERATOR",
-    app_subtitle: "Build a million-dollar AI tool in 3 steps → Idea → Marketing → Code",
+    app_subtitle: "From idea to first sale → Idea → Sales copy → Roadmap",
 
     feat_fast: "FAST",
     feat_fast_desc: "ideas in seconds",
     feat_precise: "PRECISE",
     feat_precise_desc: "Real & monetizable",
     feat_complete: "COMPLETE",
-    feat_complete_desc: "Idea + Marketing + Code",
+    feat_complete_desc: "Idea + Sales + Roadmap",
 
     step1_title: "STEP 1: YOUR CONTEXT",
-    step1_placeholder: "What AI tool you're interested in... (or leave blank for general ideas)",
+    step1_placeholder: "Which business or product interests you... (3D prints, affiliate site, courses, an AI tool – or leave blank)",
     generate_btn: "GENERATE IDEAS",
     generating: "GENERATING IDEAS...",
 
@@ -880,6 +890,11 @@ export const translations = {
 
     archive_title: "ARCHIVE",
     archive_subtitle: "All your ideas, research and prompts in one place",
+    export_all_pdf: "All to PDF",
+    export_all_md: "All to .MD",
+    export_done: "Export done",
+    pdf_projects: "projects",
+    pdf_portfolio_title: "Project overview",
     archive_detail: "Details",
     dash_title: "Overview",
     dash_saved_ideas: "Saved ideas",

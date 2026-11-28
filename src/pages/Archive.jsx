@@ -10,6 +10,7 @@ import { defaultFilters, matchesFilters, sortSessions } from "@/lib/archive";
 import ArchiveCard from "@/components/archive/ArchiveCard";
 import ArchiveFilters from "@/components/archive/ArchiveFilters";
 import InvestorPanel from "@/components/archive/InvestorPanel";
+import ArchiveExportBar from "@/components/archive/ArchiveExportBar";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import PageShell from "@/components/layout/PageShell";
 import PageHeader from "@/components/layout/PageHeader";
@@ -211,7 +212,7 @@ export default function ArchivePage() {
         )}
 
         {!loading && sessions.length > 0 && (
-          <div className="mb-4 flex items-center gap-2 flex-wrap">
+          <div className="mb-3 flex items-center gap-2 flex-wrap">
             <button
               type="button"
               onClick={toggleSelectAll}
@@ -221,29 +222,33 @@ export default function ArchivePage() {
                 ? t("bulk_clear")
                 : t("bulk_select_all")}
             </button>
-            {selectedIds.length > 0 && (
-              <>
-                <span className="font-black text-[11px] uppercase text-black/60">
-                  {selectedIds.length} {t("bulk_selected")}
-                </span>
-                <div className="ml-auto flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={exportSelected}
-                    className="bg-blue-400 border-[3px] border-black font-black uppercase text-[11px] px-3 py-2 flex items-center gap-1.5 hover:bg-blue-300"
-                  >
-                    <Download className="w-3.5 h-3.5" /> {t("bulk_export")} ({selectedIds.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setBulkDeleteOpen(true)}
-                    className="bg-red-400 border-[3px] border-black font-black uppercase text-[11px] px-3 py-2 flex items-center gap-1.5 hover:bg-red-300"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" /> {t("delete")} ({selectedIds.length})
-                  </button>
-                </div>
-              </>
-            )}
+            <div className="ml-auto">
+              <ArchiveExportBar sessions={sorted} t={t} language={language} />
+            </div>
+          </div>
+        )}
+
+        {!loading && sessions.length > 0 && selectedIds.length > 0 && (
+          <div className="mb-4 flex items-center gap-2 flex-wrap">
+            <span className="font-black text-[11px] uppercase text-black/60">
+              {selectedIds.length} {t("bulk_selected")}
+            </span>
+            <div className="ml-auto flex items-center gap-2">
+              <button
+                type="button"
+                onClick={exportSelected}
+                className="bg-blue-400 border-[3px] border-black font-black uppercase text-[11px] px-3 py-2 flex items-center gap-1.5 hover:bg-blue-300"
+              >
+                <Download className="w-3.5 h-3.5" /> {t("bulk_export")} ({selectedIds.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setBulkDeleteOpen(true)}
+                className="bg-red-400 border-[3px] border-black font-black uppercase text-[11px] px-3 py-2 flex items-center gap-1.5 hover:bg-red-300"
+              >
+                <Trash2 className="w-3.5 h-3.5" /> {t("delete")} ({selectedIds.length})
+              </button>
+            </div>
           </div>
         )}
 

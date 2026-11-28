@@ -98,7 +98,7 @@ export default function SalesCopyEditor({ t, copy, onFieldChange, onCtaChange, o
         <textarea
           value={copy.body || ""}
           onChange={(e) => onFieldChange("body", e.target.value)}
-          className="w-full border-[3px] border-black p-3 font-bold text-sm leading-relaxed min-h-[260px] resize-y focus:outline-none focus:shadow-[4px_4px_0px_0px_#facc15]"
+          className="w-full border-[3px] border-black p-3 font-bold text-sm leading-relaxed min-h-[180px] sm:min-h-[260px] resize-y focus:outline-none focus:shadow-[4px_4px_0px_0px_#facc15]"
         />
       </div>
 

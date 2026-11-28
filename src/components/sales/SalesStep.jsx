@@ -422,7 +422,7 @@ Return JSON { value } with the new text only.`,
             <button
               type="button"
               onClick={onBack}
-              className="bg-white border-4 border-black font-black uppercase px-5 py-4 flex items-center gap-2"
+              className="bg-white border-[3px] sm:border-4 border-black font-black uppercase text-sm px-4 py-3 sm:px-5 sm:py-4 flex items-center gap-2"
               style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
             >
               <ArrowLeft className="w-5 h-5" /> {t("back")}
@@ -432,7 +432,7 @@ Return JSON { value } with the new text only.`,
             <button
               type="button"
               onClick={onNext}
-              className="flex-1 bg-black text-white border-4 border-black font-black text-xl py-4 uppercase flex items-center justify-center gap-3 min-w-[240px]"
+              className="flex-1 bg-black text-white border-[3px] sm:border-4 border-black font-black text-base sm:text-xl py-3 sm:py-4 uppercase flex items-center justify-center gap-2 sm:gap-3 min-w-[180px] sm:min-w-[240px]"
               style={{ boxShadow: "6px 6px 0px 0px rgba(0,0,0,1)" }}
             >
               {t("sales_next")} <ArrowRight className="w-6 h-6" />

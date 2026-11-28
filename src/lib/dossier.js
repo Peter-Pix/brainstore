@@ -6,6 +6,7 @@ const fact = (label, value) => (value ? `- ${label}: ${value}` : null);
 const buildFacts = (session) =>
   [
     `- name: ${session.idea_title}`,
+    fact("business type", session.business_type),
     fact("what it does", session.idea_description),
     fact("audience", session.target_audience),
     fact("ideal buyer", session.ideal_buyer),

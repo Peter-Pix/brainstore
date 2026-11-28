@@ -74,9 +74,14 @@ export default function ArchiveCard({
           )}
           {difficulty && (
             <span
-              className={`${DIFFICULTY_STYLES[difficulty]} border-[3px] border-black font-black text-[11px] px-2.5 py-1 uppercase tracking-wide`}
+              className={`${DIFFICULTY_STYLES[difficulty]} border-[3px] border-black font-black text-[10px] sm:text-[11px] px-2 py-1 uppercase tracking-wide`}
             >
               {t(`dash_difficulty_${difficulty}`)}
+            </span>
+          )}
+          {session.business_type && (
+            <span className="bg-white border-[3px] border-black font-black text-[10px] sm:text-[11px] px-2 py-1 uppercase tracking-wide break-words">
+              {session.business_type}
             </span>
           )}
         </div>

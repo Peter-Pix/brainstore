@@ -35,12 +35,21 @@ export default function IdeaCard({ idea, index, color, t, onSelect }) {
           </motion.span>
         </div>
 
-        {verdict && (
-          <span
-            className={`${VERDICT_STYLES[idea.verdict]} inline-block border-[3px] border-black font-black text-[11px] px-3 py-1 uppercase tracking-wide`}
-          >
-            {verdict}
-          </span>
+        {(verdict || idea.business_type) && (
+          <div className="flex items-center gap-2 flex-wrap">
+            {idea.business_type && (
+              <span className="bg-black text-white border-[3px] border-black font-black text-[10px] sm:text-[11px] px-2.5 py-1 uppercase tracking-wide break-words">
+                {idea.business_type}
+              </span>
+            )}
+            {verdict && (
+              <span
+                className={`${VERDICT_STYLES[idea.verdict]} border-[3px] border-black font-black text-[10px] sm:text-[11px] px-2.5 py-1 uppercase tracking-wide`}
+              >
+                {verdict}
+              </span>
+            )}
+          </div>
         )}
 
         <p className="font-bold text-black/80">{idea.description}</p>

@@ -36,13 +36,15 @@ User context: "${userInput || 'General AI tools for business'}"
 ${templateAudience ? `Preferred target audience: ${templateAudience}. Every idea must be aimed at this audience.` : ''}
 
 YOUR TASK:
-1. Research the market: which competing products already exist and how strong they are.
-2. Generate ${settings.ideaCount} AI tool ideas that genuinely help people and have a clear path to profit.
-3. Reject ideas that only look great but nobody would pay for, or where the market is already saturated. Fewer strong ideas are better than ${settings.ideaCount} average ones.
-4. Always look at real competitors and similar products, and take inspiration from the US market, which is months to years ahead. Work with verified data, not guesses.
+1. Research the market: which competing products already exist, how strong they are and what they charge.
+2. Generate ${settings.ideaCount} business or product projects that genuinely help people and have a clear path to profit.
+3. Vary the business models instead of repeating one. Use whatever fits the user context, for example: a digital product or AI tool, a physical product sold online (3D prints, handmade goods, niche hardware), an affiliate content site, a course or training, a productized service, a subscription, a marketplace, a local business.
+4. Reject ideas that only look great but nobody would pay for, or where the market is already saturated. Fewer strong ideas are better than ${settings.ideaCount} average ones.
+5. Always look at real competitors and similar products, and take inspiration from the US market, which is months to years ahead. Work with verified data, not guesses.
 
-For every idea fill in:
-- title: tool name
+For every project fill in:
+- title: name of the product, service or site
+- business_type: one short label of the model in the response language, e.g. "AI nástroj", "3D tisk", "affiliate web", "kurz", "služba", "předplatné", "marketplace"
 - description: 2-3 sentences on what it does and which pain it solves
 - target_audience: the single best target audience, specific (not "companies", but e.g. "dentists in small private practices")
 - monetization: exactly how the tool makes money
@@ -72,6 +74,7 @@ Be critical, concrete and sober. No generic phrases, no hype.`,
                 type: "object",
                 properties: {
                   title: { type: "string" },
+                  business_type: { type: "string" },
                   description: { type: "string" },
                   target_audience: { type: "string" },
                   monetization: { type: "string" },
@@ -146,6 +149,7 @@ Respond JSON:
 
       const created = await base44.entities.IdeaSession.create({
         idea_title: idea.title,
+        business_type: idea.business_type || "",
         idea_description: idea.description,
         target_audience: idea.target_audience,
         monetization: idea.monetization,
