@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { base44 } from "@/api/base44Client";
 import { Textarea } from "@/components/ui/textarea";
-import { Lightbulb, Rocket, Sparkles, Loader2, Copy, CheckCircle, Zap, TrendingUp, Target, Megaphone } from "lucide-react";
+import { Lightbulb, Rocket, Sparkles, Loader2, Copy, CheckCircle, Zap, TrendingUp, Target, Megaphone, X } from "lucide-react";
 import { toast } from "sonner";
 import { getT } from "@/lib/translations";
 import { loadSettings } from "@/lib/SettingsContext";
@@ -10,12 +10,14 @@ import IdeaCard from "@/components/ideas/IdeaCard";
 import PageShell from "@/components/layout/PageShell";
 import PageHeader from "@/components/layout/PageHeader";
 import StatsOverview from "@/components/dashboard/StatsOverview";
+import TemplateBar from "@/components/templates/TemplateBar";
 
 export default function Home() {
   const settings = loadSettings();
   const t = getT(settings.language);
   const [step, setStep] = useState("start");
   const [userInput, setUserInput] = useState("");
+  const [templateAudience, setTemplateAudience] = useState("");
   const [ideas, setIdeas] = useState([]);
   const [selectedIdea, setSelectedIdea] = useState(null);
   const [marketingData, setMarketingData] = useState(null);
@@ -30,6 +32,7 @@ export default function Home() {
         prompt: `You are an investor and product strategist. You only pick ideas with real commercial potential.
 
 User context: "${userInput || 'General AI tools for business'}"
+${templateAudience ? `Preferred target audience: ${templateAudience}. Every idea must be aimed at this audience.` : ''}
 
 YOUR TASK:
 1. Research the market: which competing products already exist and how strong they are.
@@ -315,12 +318,37 @@ Create this perfect prompt as one coherent paragraph.`,
                     <h2 className="text-2xl font-black uppercase">{t("step1_title")}</h2>
                   </div>
 
+                  <TemplateBar
+                    t={t}
+                    currentInput={userInput}
+                    onApply={(template) => {
+                      setUserInput(template.context || "");
+                      setTemplateAudience(template.target_audience || "");
+                    }}
+                  />
+
                   <Textarea
                     value={userInput}
                     onChange={(e) => setUserInput(e.target.value)}
                     placeholder={t("step1_placeholder")}
                     className="border-4 border-black text-lg p-4 font-bold min-h-[120px] focus:outline-none rounded-none transition-shadow focus:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
                   />
+
+                  {templateAudience && (
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="bg-blue-400 border-[3px] border-black font-black text-[11px] uppercase px-2 py-1">
+                        {t("tpl_audience")}: {templateAudience}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setTemplateAudience("")}
+                        aria-label={t("delete")}
+                        className="bg-white border-[3px] border-black p-1 hover:bg-red-400"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
 
                   <motion.button
                     onClick={generateIdeas}
