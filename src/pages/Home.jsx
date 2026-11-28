@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { base44 } from "@/api/base44Client";
 import { Textarea } from "@/components/ui/textarea";
-import { Lightbulb, Rocket, Sparkles, Loader2, Copy, CheckCircle, Zap, TrendingUp, Target, Megaphone, X } from "lucide-react";
+import { Lightbulb, Sparkles, Loader2, Zap, TrendingUp, Target, Megaphone, X, ShoppingBag, MapPinned } from "lucide-react";
 import { toast } from "sonner";
 import { getT } from "@/lib/translations";
 import { loadSettings } from "@/lib/SettingsContext";
@@ -11,6 +11,8 @@ import PageShell from "@/components/layout/PageShell";
 import PageHeader from "@/components/layout/PageHeader";
 import StatsOverview from "@/components/dashboard/StatsOverview";
 import TemplateBar from "@/components/templates/TemplateBar";
+import SalesStep from "@/components/sales/SalesStep";
+import RoadmapStep from "@/components/roadmap/RoadmapStep";
 
 export default function Home() {
   const settings = loadSettings();
@@ -21,9 +23,9 @@ export default function Home() {
   const [ideas, setIdeas] = useState([]);
   const [selectedIdea, setSelectedIdea] = useState(null);
   const [marketingData, setMarketingData] = useState(null);
-  const [finalPrompt, setFinalPrompt] = useState("");
+  const [sessionId, setSessionId] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [startingSales, setStartingSales] = useState(false);
 
   const generateIdeas = async () => {
     setLoading(true);
@@ -38,6 +40,7 @@ YOUR TASK:
 1. Research the market: which competing products already exist and how strong they are.
 2. Generate ${settings.ideaCount} AI tool ideas that genuinely help people and have a clear path to profit.
 3. Reject ideas that only look great but nobody would pay for, or where the market is already saturated. Fewer strong ideas are better than ${settings.ideaCount} average ones.
+4. Always look at real competitors and similar products, and take inspiration from the US market, which is months to years ahead. Work with verified data, not guesses.
 
 For every idea fill in:
 - title: tool name
@@ -50,6 +53,7 @@ For every idea fill in:
 - price_level: realistic price level, e.g. "49 USD/month per user" or a range with reasoning
 - ideal_buyer: who actually buys and who decides about the purchase
 - time_to_first_sale: how fast one can realistically go from zero to the first sale, e.g. "2-4 weeks"
+- best_sales_channel: the single best way to sell this (channel and approach), based on what already works on the US market
 - cost_estimate: realistic one-time cost to launch from zero, in CZK, as a plain number only (development, tools, first marketing)
 - profit_potential: realistic profit in the first year, in CZK, as a plain number only
 - difficulty: how demanding the build and launch is: "low", "medium" or "high"
@@ -78,6 +82,7 @@ Be critical, concrete and sober. No generic phrases, no hype.`,
                   price_level: { type: "string" },
                   ideal_buyer: { type: "string" },
                   time_to_first_sale: { type: "string" },
+                  best_sales_channel: { type: "string" },
                   cost_estimate: { type: "number" },
                   profit_potential: { type: "number" },
                   difficulty: { type: "string", enum: ["low", "medium", "high"] },
@@ -146,39 +151,10 @@ Respond JSON:
     setLoading(false);
   };
 
-  const generatePromptForCoder = async () => {
-    setLoading(true);
+  const startSales = async () => {
+    setStartingSales(true);
     try {
-      const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `You are an expert at writing prompts for AI coders. Create a PERFECT, DETAILED prompt for the base44 AI coder.
-
-Tool info:
-Name: ${selectedIdea.title}
-Description: ${selectedIdea.description}
-Target audience: ${selectedIdea.target_audience}
-Monetization: ${selectedIdea.monetization}
-
-Marketing USPs:
-${marketingData.usps.join('\n')}
-
-IMPORTANT: The prompt must be:
-- In ${settings.language === 'cs' ? 'Czech' : settings.language === 'pl' ? 'Polish' : 'English'}
-- Extremely detailed and specific
-- Include all features and functionality
-- Describe exact UI/UX requirements
-- Include database entities
-- Explain the app workflow
-- Written so the AI coder creates a complete, usable app on the first try
-
-Create this perfect prompt as one coherent paragraph.`,
-        response_json_schema: {
-          type: "object",
-          properties: { prompt: { type: "string" } }
-        }
-      });
-      setFinalPrompt(result.prompt);
-      setStep("prompt");
-      await base44.entities.IdeaSession.create({
+      const created = await base44.entities.IdeaSession.create({
         idea_title: selectedIdea.title,
         idea_description: selectedIdea.description,
         target_audience: selectedIdea.target_audience,
@@ -190,24 +166,19 @@ Create this perfect prompt as one coherent paragraph.`,
         time_to_first_sale: selectedIdea.time_to_first_sale,
         cost_estimate: selectedIdea.cost_estimate,
         profit_potential: selectedIdea.profit_potential,
+        best_sales_channel: selectedIdea.best_sales_channel,
         difficulty: selectedIdea.difficulty,
         verdict: selectedIdea.verdict,
         verdict_reason: selectedIdea.verdict_reason,
         marketing_ideas: marketingData.marketing_tactics,
-        final_prompt: result.prompt,
-        status: "completed"
+        status: "marketing",
       });
+      setSessionId(created.id);
+      setStep("sales");
     } catch (error) {
-      toast.error(t("generating_prompt"));
+      toast.error(t("generating"));
     }
-    setLoading(false);
-  };
-
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(finalPrompt);
-    setCopied(true);
-    toast.success(t("copied"));
-    setTimeout(() => setCopied(false), 2000);
+    setStartingSales(false);
   };
 
   const resetApp = () => {
@@ -216,8 +187,7 @@ Create this perfect prompt as one coherent paragraph.`,
     setIdeas([]);
     setSelectedIdea(null);
     setMarketingData(null);
-    setFinalPrompt("");
-    setCopied(false);
+    setSessionId(null);
   };
 
   const colors = ["bg-yellow-400", "bg-pink-400", "bg-blue-400", "bg-green-400"];
@@ -232,9 +202,10 @@ Create this perfect prompt as one coherent paragraph.`,
     { id: "start", label: t("nav_step_idea"), icon: Lightbulb },
     { id: "ideas", label: t("nav_step_pick"), icon: Sparkles },
     { id: "marketing", label: t("nav_step_marketing"), icon: Megaphone },
-    { id: "prompt", label: t("nav_step_prompt"), icon: Rocket },
+    { id: "sales", label: t("nav_step_sales"), icon: ShoppingBag },
+    { id: "roadmap", label: t("nav_step_roadmap"), icon: MapPinned },
   ];
-  const stepIndex = { start: 0, ideas: 1, loading: 1, marketing: 2, prompt: 3 };
+  const stepIndex = { start: 0, ideas: 1, loading: 1, marketing: 2, sales: 3, roadmap: 4 };
   const currentStepIndex = stepIndex[step] ?? 0;
 
   return (
@@ -512,23 +483,23 @@ Create this perfect prompt as one coherent paragraph.`,
               </div>
 
               <motion.button
-                onClick={generatePromptForCoder}
-                disabled={loading}
+                onClick={startSales}
+                disabled={startingSales}
                 className="w-full bg-black text-white border-4 border-black font-black text-2xl py-8 uppercase flex items-center justify-center gap-3 disabled:opacity-60"
                 style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5 }}
-                whileHover={!loading ? { x: 2, y: 2, boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" } : {}}
-                whileTap={!loading ? { x: 6, y: 6, boxShadow: "1px 1px 0px 0px rgba(0,0,0,1)" } : {}}
+                whileHover={!startingSales ? { x: 2, y: 2, boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" } : {}}
+                whileTap={!startingSales ? { x: 6, y: 6, boxShadow: "1px 1px 0px 0px rgba(0,0,0,1)" } : {}}
               >
-                {loading ? (
-                  <><Loader2 className="w-8 h-8 animate-spin" /> {t("generating_prompt")}</>
+                {startingSales ? (
+                  <><Loader2 className="w-8 h-8 animate-spin" /> {t("generating")}</>
                 ) : (
                   <>
-                    {t("generate_prompt_btn")}
+                    {t("sales_start_btn")}
                     <motion.span animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 1 }}>
-                      <Rocket className="w-8 h-8" />
+                      <ShoppingBag className="w-8 h-8" />
                     </motion.span>
                   </>
                 )}
@@ -536,101 +507,32 @@ Create this perfect prompt as one coherent paragraph.`,
             </motion.div>
           )}
 
-          {/* FINAL PROMPT */}
-          {step === "prompt" && (
-            <motion.div key="prompt" variants={stepVariants} initial="initial" animate="animate" exit="exit" className="space-y-6">
-              <motion.div
-                className="bg-green-400 border-4 border-black p-8 -rotate-1"
-                style={{ boxShadow: "12px 12px 0px 0px rgba(0,0,0,1)" }}
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ type: "spring", stiffness: 300, damping: 20 }}
-              >
-                <div className="flex items-center gap-4">
-                  <motion.div
-                    initial={{ scale: 0, rotate: -180 }}
-                    animate={{ scale: 1, rotate: 0 }}
-                    transition={{ delay: 0.2, type: "spring", stiffness: 400 }}
-                  >
-                    <CheckCircle className="w-12 h-12" />
-                  </motion.div>
-                  <div>
-                    <h2 className="text-4xl font-black uppercase">{t("done")}</h2>
-                    <p className="text-xl font-bold">{t("done_sub")}</p>
-                  </div>
-                </div>
-              </motion.div>
+          {/* SALES MATERIALS */}
+          {step === "sales" && selectedIdea && (
+            <motion.div key="sales" variants={stepVariants} initial="initial" animate="animate" exit="exit" className="space-y-6">
+              <SalesStep
+                t={t}
+                language={settings.language}
+                idea={selectedIdea}
+                marketing={marketingData}
+                sessionId={sessionId}
+                onBack={() => setStep("marketing")}
+                onNext={() => setStep("roadmap")}
+              />
+            </motion.div>
+          )}
 
-              <motion.div
-                className="border-4 border-black bg-white p-8"
-                style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.25 }}
-              >
-                <div className="space-y-6">
-                  <div className="flex items-center justify-between flex-wrap gap-3">
-                    <h3 className="text-2xl font-black uppercase">{t("copy_paste")}</h3>
-                    <motion.button
-                      onClick={copyToClipboard}
-                      className={`${copied ? 'bg-green-400' : 'bg-yellow-400'} text-black border-4 border-black font-black uppercase flex items-center gap-2 px-4 py-2`}
-                      style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
-                      whileHover={{ x: 2, y: 2, boxShadow: "2px 2px 0px 0px rgba(0,0,0,1)" }}
-                      whileTap={{ x: 4, y: 4, boxShadow: "0px 0px 0px 0px rgba(0,0,0,1)" }}
-                      animate={copied ? { scale: [1, 1.1, 1] } : {}}
-                    >
-                      {copied ? <><CheckCircle className="w-5 h-5" /> {t("copied")}</> : <><Copy className="w-5 h-5" /> {t("copy")}</>}
-                    </motion.button>
-                  </div>
-
-                  <div className="bg-gray-50 border-4 border-black p-6 max-h-[500px] overflow-y-auto">
-                    <p className="font-bold text-lg leading-relaxed whitespace-pre-wrap">{finalPrompt}</p>
-                  </div>
-
-                  <div className="flex gap-4 flex-wrap">
-                    {[
-                      { label: t("copy_prompt"), icon: Copy, color: "bg-pink-400", action: copyToClipboard },
-                      { label: t("new_idea"), icon: Sparkles, color: "bg-blue-400", action: resetApp },
-                    ].map((btn, i) => (
-                      <motion.button
-                        key={i}
-                        onClick={btn.action}
-                        className={`flex-1 ${btn.color} text-black border-4 border-black font-black text-xl py-5 uppercase flex items-center justify-center gap-2 min-w-[200px]`}
-                        style={{ boxShadow: "6px 6px 0px 0px rgba(0,0,0,1)" }}
-                        whileHover={{ x: 2, y: 2, boxShadow: "3px 3px 0px 0px rgba(0,0,0,1)" }}
-                        whileTap={{ x: 5, y: 5, boxShadow: "0px 0px 0px 0px rgba(0,0,0,1)" }}
-                      >
-                        <btn.icon className="w-6 h-6" /> {btn.label}
-                      </motion.button>
-                    ))}
-                  </div>
-                </div>
-              </motion.div>
-
-              <motion.div
-                className="border-4 border-black bg-yellow-400 p-6 rotate-1"
-                style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.4 }}
-                whileHover={{ rotate: 0, boxShadow: "12px 12px 0px 0px rgba(0,0,0,1)", x: -2, y: -2 }}
-              >
-                <h3 className="text-xl font-black uppercase mb-3">🎯 {t("what_now")}</h3>
-                <ol className="space-y-2 font-bold">
-                  {(t("steps_after") || []).map((s, i) => (
-                    <motion.li
-                      key={i}
-                      className="flex items-center gap-3"
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.5 + i * 0.08 }}
-                    >
-                      <span className="bg-black text-white font-black w-7 h-7 flex items-center justify-center flex-shrink-0 text-sm">{i + 1}</span>
-                      {s}
-                    </motion.li>
-                  ))}
-                </ol>
-              </motion.div>
+          {/* ROADMAP */}
+          {step === "roadmap" && selectedIdea && (
+            <motion.div key="roadmap" variants={stepVariants} initial="initial" animate="animate" exit="exit" className="space-y-6">
+              <RoadmapStep
+                t={t}
+                language={settings.language}
+                idea={selectedIdea}
+                sessionId={sessionId}
+                onBack={() => setStep("sales")}
+                onNewIdea={resetApp}
+              />
             </motion.div>
           )}
         </AnimatePresence>

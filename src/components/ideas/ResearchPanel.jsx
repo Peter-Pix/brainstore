@@ -8,6 +8,7 @@ export default function ResearchPanel({ research, t }) {
     { key: "price_level", label: t("res_price"), emoji: "💵" },
     { key: "ideal_buyer", label: t("res_buyer"), emoji: "🙋" },
     { key: "time_to_first_sale", label: t("res_time"), emoji: "⏱" },
+    { key: "best_sales_channel", label: t("res_channel"), emoji: "📣" },
   ].filter((row) => research?.[row.key]);
 
   const chartData = hasChartData(research)

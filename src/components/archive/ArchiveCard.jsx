@@ -203,6 +203,34 @@ export default function ArchiveCard({
                     <ResearchPanel research={session} t={t} />
                   )}
 
+                  {session.roadmap?.length > 0 && (
+                    <div>
+                      <p className="font-black text-[10px] uppercase mb-1">{t("roadmap_title")}</p>
+                      <ol className="space-y-1.5">
+                        {session.roadmap.map((step, i) => (
+                          <li key={i} className="flex gap-2 items-start">
+                            <span className="bg-black text-white font-black text-[10px] w-5 h-5 flex items-center justify-center flex-shrink-0">
+                              {i + 1}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="font-black text-xs uppercase leading-tight">{step.title}</p>
+                              <p className="font-bold text-[11px] text-black/60 leading-snug">
+                                {[step.timeframe, step.cost].filter(Boolean).join(" · ")}
+                              </p>
+                            </div>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+
+                  {session.ab_test_plan && (
+                    <div className="bg-yellow-400 border-[3px] border-black p-3">
+                      <p className="font-black text-[10px] uppercase mb-1">{t("sales_ab_plan")}</p>
+                      <p className="font-bold text-xs whitespace-pre-wrap">{session.ab_test_plan}</p>
+                    </div>
+                  )}
+
                   {session.final_prompt && (
                     <div>
                       <p className="font-black text-[10px] uppercase mb-1">{t("field_prompt")}</p>

@@ -46,6 +46,10 @@
       "type": "number",
       "description": "Realistick\u00fd zisk za prvn\u00ed rok (K\u010d)"
     },
+    "best_sales_channel": {
+      "type": "string",
+      "description": "Nejlep\u0161\u00ed zp\u016fsob, jak produkt prodat"
+    },
     "difficulty": {
       "type": "string",
       "enum": [
@@ -85,9 +89,34 @@
         "type": "string"
       }
     },
+    "roadmap": {
+      "type": "array",
+      "description": "Kroky od nuly k prvn\u00edmu prodeji",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "timeframe": {
+            "type": "string"
+          },
+          "cost": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ab_test_plan": {
+      "type": "string",
+      "description": "P\u0159ipraven\u00fd pl\u00e1n A/B testu prodejn\u00edch variant"
+    },
     "final_prompt": {
       "type": "string",
-      "description": "Fin\u00e1ln\u00ed prompt pro AI kod\u00e9ra"
+      "description": "Vedlej\u0161\u00ed v\u00fdstup: prompt pro AI kod\u00e9ra"
     },
     "status": {
       "type": "string",

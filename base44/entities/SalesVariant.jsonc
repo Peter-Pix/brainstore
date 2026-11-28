@@ -1,0 +1,92 @@
+{
+  "name": "SalesVariant",
+  "type": "object",
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "description": "ID n\u00e1padu (IdeaSession), ke kter\u00e9mu varianta pat\u0159\u00ed"
+    },
+    "label": {
+      "type": "string",
+      "description": "Ozna\u010den\u00ed varianty (A, B, C...)"
+    },
+    "headline": {
+      "type": "string",
+      "description": "Nadpis prodejn\u00ed str\u00e1nky"
+    },
+    "subheadline": {
+      "type": "string",
+      "description": "Podnadpis"
+    },
+    "body": {
+      "type": "string",
+      "description": "Hlavn\u00ed prodejn\u00ed text"
+    },
+    "ctas": {
+      "type": "array",
+      "description": "V\u00fdzvy k akci",
+      "items": {
+        "type": "string"
+      }
+    },
+    "offer": {
+      "type": "string",
+      "description": "Nab\u00eddka a bonusy"
+    },
+    "psychology": {
+      "type": "array",
+      "description": "Pou\u017eit\u00e9 psychologick\u00e9 principy konverze",
+      "items": {
+        "type": "string"
+      }
+    },
+    "us_market": {
+      "type": "string",
+      "description": "Inspirace z americk\u00e9ho trhu"
+    }
+  },
+  "required": [
+    "session_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
