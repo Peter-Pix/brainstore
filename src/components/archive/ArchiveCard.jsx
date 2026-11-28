@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle, ChevronDown, Download, Edit3, Trash2, X } from "lucide-react";
+import { Check, CheckCircle, ChevronDown, Download, Edit3, Trash2, X } from "lucide-react";
 import ResearchPanel from "@/components/ideas/ResearchPanel";
 import { VERDICT_STYLES, verdictLabel, hasResearch } from "@/lib/research";
 
@@ -28,6 +28,8 @@ export default function ArchiveCard({
   session,
   index,
   t,
+  selected,
+  onToggleSelect,
   isEditing,
   editData,
   setEditData,
@@ -58,17 +60,30 @@ export default function ArchiveCard({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ delay: index * 0.05 }}
-      className={`flex flex-col border-4 border-black bg-white ${isEditing ? "sm:col-span-2" : ""}`}
-      style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
+      className={`flex flex-col border-4 border-black ${selected ? "bg-yellow-50" : "bg-white"} ${isEditing ? "sm:col-span-2" : ""}`}
+      style={{ boxShadow: selected ? "8px 8px 0px 0px #facc15" : "8px 8px 0px 0px rgba(0,0,0,1)" }}
     >
       <div className="flex items-start justify-between gap-3 p-5 pb-0">
-        {mainBadge.label && (
-          <span
-            className={`${mainBadge.color} border-[3px] border-black font-black text-[11px] px-2.5 py-1 uppercase tracking-wide`}
+        <div className="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={onToggleSelect}
+            aria-pressed={Boolean(selected)}
+            aria-label={t("bulk_select_one")}
+            className={`w-6 h-6 border-[3px] border-black flex items-center justify-center flex-shrink-0 ${
+              selected ? "bg-black text-white" : "bg-white hover:bg-yellow-400"
+            }`}
           >
-            {mainBadge.label}
-          </span>
-        )}
+            {selected && <Check className="w-4 h-4" />}
+          </button>
+          {mainBadge.label && (
+            <span
+              className={`${mainBadge.color} border-[3px] border-black font-black text-[11px] px-2.5 py-1 uppercase tracking-wide`}
+            >
+              {mainBadge.label}
+            </span>
+          )}
+        </div>
         <p className="text-[11px] font-bold text-black/40 flex-shrink-0">
           {new Date(session.created_date).toLocaleDateString()}
         </p>

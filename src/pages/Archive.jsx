@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { base44 } from "@/api/base44Client";
-import { Archive, Search, X } from "lucide-react";
+import { Archive, Download, Search, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { getT } from "@/lib/translations";
 import { loadSettings } from "@/lib/SettingsContext";
@@ -18,6 +18,8 @@ export default function ArchivePage() {
   const [editData, setEditData] = useState({});
   const [openDetail, setOpenDetail] = useState({});
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [query, setQuery] = useState("");
   const language = loadSettings().language;
   const t = getT(language);
@@ -37,7 +39,40 @@ export default function ArchivePage() {
     if (!deleteTarget) return;
     await base44.entities.IdeaSession.delete(deleteTarget.id);
     setSessions((prev) => prev.filter((s) => s.id !== deleteTarget.id));
+    setSelectedIds((prev) => prev.filter((id) => id !== deleteTarget.id));
     setDeleteTarget(null);
+    toast.success(t("delete_success"));
+  };
+
+  const toggleSelectAll = () => {
+    const allSelected =
+      filtered.length > 0 && filtered.every((s) => selectedIds.includes(s.id));
+    setSelectedIds(allSelected ? [] : filtered.map((s) => s.id));
+  };
+
+  const exportSelected = () => {
+    const chosen = sessions.filter((s) => selectedIds.includes(s.id) && s.final_prompt);
+    if (chosen.length === 0) {
+      toast.error(t("bulk_no_prompts"));
+      return;
+    }
+    const content = chosen
+      .map((s) => `=== ${s.idea_title} ===\n\n${s.final_prompt}`)
+      .join("\n\n\n");
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `prompty_${new Date().toISOString().slice(0, 10)}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const bulkDelete = async () => {
+    if (selectedIds.length === 0) return;
+    await base44.entities.IdeaSession.deleteMany({ id: { $in: selectedIds } });
+    setSessions((prev) => prev.filter((s) => !selectedIds.includes(s.id)));
+    setSelectedIds([]);
     toast.success(t("delete_success"));
   };
 
@@ -153,6 +188,43 @@ export default function ArchivePage() {
           </div>
         )}
 
+        {!loading && sessions.length > 0 && (
+          <div className="mb-4 flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={toggleSelectAll}
+              className="bg-white border-[3px] border-black font-black uppercase text-[11px] px-3 py-2 hover:bg-yellow-400"
+            >
+              {filtered.length > 0 && filtered.every((s) => selectedIds.includes(s.id))
+                ? t("bulk_clear")
+                : t("bulk_select_all")}
+            </button>
+            {selectedIds.length > 0 && (
+              <>
+                <span className="font-black text-[11px] uppercase text-black/60">
+                  {selectedIds.length} {t("bulk_selected")}
+                </span>
+                <div className="ml-auto flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={exportSelected}
+                    className="bg-blue-400 border-[3px] border-black font-black uppercase text-[11px] px-3 py-2 flex items-center gap-1.5 hover:bg-blue-300"
+                  >
+                    <Download className="w-3.5 h-3.5" /> {t("bulk_export")} ({selectedIds.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBulkDeleteOpen(true)}
+                    className="bg-red-400 border-[3px] border-black font-black uppercase text-[11px] px-3 py-2 flex items-center gap-1.5 hover:bg-red-300"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" /> {t("delete")} ({selectedIds.length})
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
         {loading ? (
           <div className="flex justify-center py-20">
             <motion.div
@@ -202,6 +274,14 @@ export default function ArchivePage() {
                   session={session}
                   index={i}
                   t={t}
+                  selected={selectedIds.includes(session.id)}
+                  onToggleSelect={() =>
+                    setSelectedIds((prev) =>
+                      prev.includes(session.id)
+                        ? prev.filter((id) => id !== session.id)
+                        : [...prev, session.id]
+                    )
+                  }
                   isEditing={editingId === session.id}
                   editData={editData}
                   setEditData={setEditData}
@@ -231,6 +311,16 @@ export default function ArchivePage() {
         confirmLabel={t("delete")}
         cancelLabel={t("cancel")}
         onConfirm={confirmDelete}
+      />
+
+      <ConfirmDialog
+        open={bulkDeleteOpen}
+        onOpenChange={setBulkDeleteOpen}
+        title={t("bulk_confirm_delete")}
+        description={t("bulk_confirm_delete_sub")}
+        confirmLabel={t("delete")}
+        cancelLabel={t("cancel")}
+        onConfirm={bulkDelete}
       />
     </PageShell>
   );
