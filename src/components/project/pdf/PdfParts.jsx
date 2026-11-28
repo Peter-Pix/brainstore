@@ -35,18 +35,24 @@ export function Kicker({ children, color = MUTED, style }) {
   return <p style={{ ...labelStyle, color, margin: 0, ...style }}>{children}</p>;
 }
 
-export function SectionTitle({ num, title }) {
+export function SectionTitle({ num, title, breakBefore = false }) {
   return (
     <div
       data-pdf-block
       data-pdf-heading
-      style={{ display: "flex", alignItems: "center", gap: 12, paddingTop: 48 }}
+      {...(breakBefore ? { "data-pdf-break-before": "true" } : {})}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 12,
+        paddingTop: breakBefore ? 8 : 34,
+      }}
     >
       <span style={box(24, ACCENT, INK, 11)}>{num}</span>
       <span
         style={{
           fontFamily: HEAD,
-          fontSize: 14,
+          fontSize: 13.5,
           fontWeight: 700,
           lineHeight: "24px",
           letterSpacing: "0.07em",

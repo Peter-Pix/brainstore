@@ -39,7 +39,6 @@ export default function ProjectPdfDocument({ session, dossier, t, language }) {
 
   const coverMeta = [
     { label: t("pdf_score_label"), value: score !== null ? `${formatScore(score, language)} / 10` : null },
-    { label: t("pdf_status"), value: session.status === "completed" ? t("pdf_status_completed") : t("pdf_status_draft") },
     { label: t("pdf_difficulty"), value: session.difficulty ? t(`dash_difficulty_${session.difficulty}`) : null },
     { label: t("pdf_verdict"), value: verdictLabel(t, session.verdict) },
   ].filter((item) => item.value);
@@ -59,8 +58,8 @@ export default function ProjectPdfDocument({ session, dossier, t, language }) {
       style={{ width: 794, boxSizing: "border-box", background: PAPER, color: INK, fontFamily: BODY }}
     >
       {/* Cover */}
-      <div data-pdf-block style={{ background: INK, padding: "44px 52px 36px", color: "#ffffff" }}>
-        <div style={{ display: "flex", justifyContent: "space-between" }}>
+      <div data-pdf-block style={{ background: INK, padding: "34px 48px 22px", color: "#ffffff" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span style={{ ...labelStyle, color: ACCENT, letterSpacing: "0.22em" }}>BRAINSTORE</span>
           <span style={{ ...labelStyle, color: "rgba(255,255,255,0.6)" }}>
             {t("pdf_dossier")} · {pdfDateLabel(language)}
@@ -69,22 +68,22 @@ export default function ProjectPdfDocument({ session, dossier, t, language }) {
         <h1
           style={{
             fontFamily: HEAD,
-            fontSize: 40,
-            lineHeight: 1.12,
+            fontSize: 32,
+            lineHeight: 1.15,
             fontWeight: 700,
             letterSpacing: "-0.02em",
             color: "#ffffff",
-            margin: "30px 0 0",
+            margin: "18px 0 0",
           }}
         >
           {session.idea_title}
         </h1>
         {copy.hook && (
-          <p style={{ fontFamily: HEAD, fontSize: 16, lineHeight: 1.5, color: ACCENT, margin: "16px 0 0" }}>
+          <p style={{ fontFamily: HEAD, fontSize: 14.5, lineHeight: 1.45, color: ACCENT, margin: "10px 0 0" }}>
             {copy.hook}
           </p>
         )}
-        <div style={{ display: "flex", gap: 32, marginTop: 30, paddingTop: 18, borderTop: "1px solid rgba(255,255,255,0.25)" }}>
+        <div style={{ display: "flex", gap: 36, marginTop: 20, paddingTop: 14, borderTop: "1px solid rgba(255,255,255,0.2)" }}>
           {coverMeta.map((item) => (
             <div key={item.label}>
               <p style={{ ...labelStyle, color: "rgba(255,255,255,0.55)", margin: 0 }}>{item.label}</p>
@@ -96,11 +95,11 @@ export default function ProjectPdfDocument({ session, dossier, t, language }) {
         </div>
       </div>
 
-      <div style={{ padding: "0 52px" }}>
+      <div style={{ padding: "0 48px" }}>
         {/* Pitch */}
-        <div data-pdf-block style={{ marginTop: 32, borderLeft: `4px solid ${ACCENT}`, padding: "2px 0 2px 18px" }}>
+        <div data-pdf-block style={{ marginTop: 22, borderLeft: `4px solid ${ACCENT}`, padding: "2px 0 2px 16px" }}>
           <Kicker>{t("pdf_pitch")}</Kicker>
-          <p style={{ fontFamily: HEAD, fontSize: 16, lineHeight: 1.6, fontWeight: 500, margin: "8px 0 0" }}>
+          <p style={{ fontFamily: HEAD, fontSize: 15, lineHeight: 1.6, fontWeight: 500, margin: "6px 0 0" }}>
             {copy.pitch || session.idea_description || ""}
           </p>
         </div>
@@ -109,10 +108,38 @@ export default function ProjectPdfDocument({ session, dossier, t, language }) {
         {stats.length > 0 && (
           <div
             data-pdf-block
-            style={{ display: "flex", flexWrap: "wrap", background: SURFACE, padding: "10px 16px 12px", marginTop: 32 }}
+            style={{
+              display: "grid",
+              gridTemplateColumns: stats.length === 4 ? "repeat(4, 1fr)" : `repeat(${stats.length}, 1fr)`,
+              gap: 10,
+              marginTop: 20,
+            }}
           >
             {stats.map((stat) => (
-              <Stat key={stat.label} {...stat} />
+              <div
+                key={stat.label}
+                style={{
+                  background: SURFACE,
+                  borderTop: `3px solid ${INK}`,
+                  padding: "14px 12px 16px",
+                  boxSizing: "border-box",
+                }}
+              >
+                <p style={{ ...labelStyle, margin: 0, minHeight: 28 }}>{stat.label}</p>
+                <p
+                  style={{
+                    fontFamily: HEAD,
+                    fontSize: 16,
+                    fontWeight: 700,
+                    lineHeight: 1.25,
+                    margin: "6px 0 0",
+                    color: INK,
+                    wordBreak: "break-word",
+                  }}
+                >
+                  {stat.value}
+                </p>
+              </div>
             ))}
           </div>
         )}
@@ -121,8 +148,8 @@ export default function ProjectPdfDocument({ session, dossier, t, language }) {
 
         {why.length > 0 && (
           <>
-            <SectionTitle num={num()} title={t("pdf_why")} />
-            <div data-pdf-block style={{ display: "flex", gap: 14, paddingTop: 16 }}>
+            <SectionTitle num={num()} title={t("pdf_why")} breakBefore />
+            <div data-pdf-block style={{ display: "flex", gap: 14, paddingTop: 14 }}>
               {why.map((item, index) => (
                 <Card key={index} index={String(index + 1).padStart(2, "0")} title={item.title} text={item.text} />
               ))}
@@ -163,16 +190,16 @@ export default function ProjectPdfDocument({ session, dossier, t, language }) {
 
         {(copy.competition?.summary || players.length > 0 || copy.competition?.edge) && (
           <>
-            <SectionTitle num={num()} title={t("pdf_competition")} />
+            <SectionTitle num={num()} title={t("pdf_competition")} breakBefore />
             <Para>{copy.competition?.summary}</Para>
             {players.length > 0 && <SubLabel>{t("pdf_players")}</SubLabel>}
             {players.map((player, index) => (
               <PlayerRow key={index} name={player.name} note={player.note} />
             ))}
             {copy.competition?.edge && (
-              <div data-pdf-block style={{ background: ACCENT, padding: "16px 20px 18px", marginTop: 18 }}>
+              <div data-pdf-block style={{ background: ACCENT, padding: "14px 18px 16px", marginTop: 14 }}>
                 <Kicker color="rgba(0,0,0,0.6)">{t("pdf_edge")}</Kicker>
-                <p style={{ fontFamily: HEAD, fontSize: 14, lineHeight: 1.55, fontWeight: 500, margin: "6px 0 0" }}>
+                <p style={{ fontFamily: HEAD, fontSize: 13, lineHeight: 1.5, fontWeight: 500, margin: "4px 0 0" }}>
                   {copy.competition.edge}
                 </p>
               </div>
@@ -181,9 +208,9 @@ export default function ProjectPdfDocument({ session, dossier, t, language }) {
         )}
 
         {copy.bottom_line && (
-          <div data-pdf-block style={{ background: INK, color: "#ffffff", padding: "22px 26px 26px", marginTop: 34 }}>
+          <div data-pdf-block style={{ background: INK, color: "#ffffff", padding: "18px 22px 20px", marginTop: 22 }}>
             <Kicker color={ACCENT}>{t("pdf_recommendation")}</Kicker>
-            <p style={{ fontFamily: HEAD, fontSize: 17, lineHeight: 1.55, fontWeight: 500, color: "#ffffff", margin: "10px 0 0" }}>
+            <p style={{ fontFamily: HEAD, fontSize: 15.5, lineHeight: 1.5, fontWeight: 500, color: "#ffffff", margin: "8px 0 0" }}>
               {copy.bottom_line}
             </p>
           </div>
@@ -196,7 +223,7 @@ export default function ProjectPdfDocument({ session, dossier, t, language }) {
         {steps.length > 0 && (
           <>
             <SectionTitle num={num()} title={t("pdf_roadmap")} />
-            <div style={{ height: 6 }} />
+            <div style={{ height: 4 }} />
             {steps.map((step, index) => (
               <RoadmapRow
                 key={index}
@@ -211,9 +238,9 @@ export default function ProjectPdfDocument({ session, dossier, t, language }) {
         )}
 
         {copy.tech_note && (
-          <div data-pdf-block style={{ marginTop: 30, paddingBottom: 4 }}>
+          <div data-pdf-block style={{ marginTop: 22, paddingBottom: 4 }}>
             <Kicker>{t("pdf_tech_note")}</Kicker>
-            <p style={{ fontSize: 11, lineHeight: 1.65, color: "#5f5f5a", margin: "4px 0 0" }}>{copy.tech_note}</p>
+            <p style={{ fontSize: 11, lineHeight: 1.6, color: "#5f5f5a", margin: "4px 0 0" }}>{copy.tech_note}</p>
           </div>
         )}
       </div>

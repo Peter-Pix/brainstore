@@ -35,12 +35,14 @@ const measureBlocks = (node) => {
       top: Math.floor(rect.top - nodeTop),
       bottom: Math.ceil(rect.bottom - nodeTop),
       heading: el.hasAttribute("data-pdf-heading"),
+      pageBreakBefore: el.hasAttribute("data-pdf-break-before"),
     };
   });
 };
 
 // Every page is filled with whole blocks only, so no line is ever cut in half.
 // A heading is never left alone at the bottom of a page.
+// Explicit section page-breaks give each page a balanced, intentional purpose.
 const planPages = (blocks) => {
   const pages = [];
   let i = 0;
@@ -49,7 +51,11 @@ const planPages = (blocks) => {
     const start = first ? 0 : blocks[i].top;
     const limit = PAGE_H - BOTTOM - (first ? 0 : TOP);
     let j = i;
-    while (j < blocks.length && blocks[j].bottom - start <= limit) j++;
+    while (j < blocks.length) {
+      if (j > i && blocks[j].pageBreakBefore) break;
+      if (blocks[j].bottom - start > limit) break;
+      j++;
+    }
     if (j === i) j = i + 1;
     while (j < blocks.length && j - 1 > i && blocks[j - 1].heading) j--;
     pages.push({ start, end: blocks[j - 1].bottom + 2, first });
