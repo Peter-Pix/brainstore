@@ -1,4 +1,23 @@
-export default function SalesCopyEditor({ t, copy, onFieldChange, onCtaChange, onSave, saving }) {
+import { Loader2, Sparkles } from "lucide-react";
+
+function RefineButton({ t, field, label, onRefine, refining }) {
+  const busy = !!refining[field];
+  return (
+    <button
+      type="button"
+      onClick={() => onRefine(field)}
+      disabled={busy || !!refining.all}
+      aria-label={`${t("sales_refine")}: ${label}`}
+      title={t("sales_refine")}
+      className="border-[3px] border-black bg-white px-2 py-1 flex items-center gap-1 hover:bg-yellow-400 disabled:opacity-40 flex-shrink-0"
+    >
+      {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+      <span className="font-black text-[10px] uppercase">{busy ? t("sales_refining") : t("sales_refine")}</span>
+    </button>
+  );
+}
+
+export default function SalesCopyEditor({ t, copy, onFieldChange, onCtaChange, onSave, saving, onRefine, refining }) {
   const ctaCount = copy.ctas?.length || 0;
 
   return (
@@ -6,21 +25,39 @@ export default function SalesCopyEditor({ t, copy, onFieldChange, onCtaChange, o
       className="border-4 border-black bg-white p-6 space-y-5"
       style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
     >
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <h2 className="text-2xl font-black uppercase">{t("sales_title")}</h2>
-        <button
-          type="button"
-          onClick={onSave}
-          disabled={saving}
-          className="bg-green-400 border-4 border-black font-black uppercase text-sm px-4 py-2 disabled:opacity-50"
-          style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
-        >
-          {saving ? t("generating") : t("sales_save_variant")}
-        </button>
+      <div className="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+          <h2 className="text-2xl font-black uppercase">{t("sales_title")}</h2>
+          <p className="font-bold text-xs text-black/50 mt-1">{t("sales_refine_hint")}</p>
+        </div>
+        <div className="flex gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={() => onRefine("all")}
+            disabled={!!refining.all}
+            className="bg-yellow-400 border-4 border-black font-black uppercase text-sm px-3 py-2 flex items-center gap-2 disabled:opacity-50"
+            style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
+          >
+            {refining.all ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+            {refining.all ? t("sales_refining") : t("sales_refine_all")}
+          </button>
+          <button
+            type="button"
+            onClick={onSave}
+            disabled={saving}
+            className="bg-green-400 border-4 border-black font-black uppercase text-sm px-3 py-2 disabled:opacity-50"
+            style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
+          >
+            {saving ? t("generating") : t("sales_save_variant")}
+          </button>
+        </div>
       </div>
 
       <div>
-        <label className="font-black text-xs uppercase block mb-1">{t("sales_headline")}</label>
+        <div className="flex items-center justify-between gap-2 mb-1">
+          <label className="font-black text-xs uppercase">{t("sales_headline")}</label>
+          <RefineButton t={t} field="headline" label={t("sales_headline")} onRefine={onRefine} refining={refining} />
+        </div>
         <input
           type="text"
           value={copy.headline || ""}
@@ -30,7 +67,10 @@ export default function SalesCopyEditor({ t, copy, onFieldChange, onCtaChange, o
       </div>
 
       <div>
-        <label className="font-black text-xs uppercase block mb-1">{t("sales_subheadline")}</label>
+        <div className="flex items-center justify-between gap-2 mb-1">
+          <label className="font-black text-xs uppercase">{t("sales_subheadline")}</label>
+          <RefineButton t={t} field="subheadline" label={t("sales_subheadline")} onRefine={onRefine} refining={refining} />
+        </div>
         <input
           type="text"
           value={copy.subheadline || ""}
@@ -40,7 +80,10 @@ export default function SalesCopyEditor({ t, copy, onFieldChange, onCtaChange, o
       </div>
 
       <div>
-        <label className="font-black text-xs uppercase block mb-1">{t("sales_body")}</label>
+        <div className="flex items-center justify-between gap-2 mb-1">
+          <label className="font-black text-xs uppercase">{t("sales_body")}</label>
+          <RefineButton t={t} field="body" label={t("sales_body")} onRefine={onRefine} refining={refining} />
+        </div>
         <textarea
           value={copy.body || ""}
           onChange={(e) => onFieldChange("body", e.target.value)}
@@ -50,12 +93,15 @@ export default function SalesCopyEditor({ t, copy, onFieldChange, onCtaChange, o
 
       <div>
         <div className="flex items-center justify-between gap-2 mb-2">
-          <label className="font-black text-xs uppercase">{t("sales_ctas")}</label>
-          <span
-            className={`${ctaCount >= 4 ? "bg-green-400" : "bg-red-400"} border-[3px] border-black font-black text-[10px] px-2 py-0.5 uppercase`}
-          >
-            {ctaCount}× CTA
-          </span>
+          <div className="flex items-center gap-2">
+            <label className="font-black text-xs uppercase">{t("sales_ctas")}</label>
+            <span
+              className={`${ctaCount >= 4 ? "bg-green-400" : "bg-red-400"} border-[3px] border-black font-black text-[10px] px-2 py-0.5 uppercase`}
+            >
+              {ctaCount}× CTA
+            </span>
+          </div>
+          <RefineButton t={t} field="ctas" label={t("sales_ctas")} onRefine={onRefine} refining={refining} />
         </div>
         <div className="space-y-2">
           {(copy.ctas || []).map((cta, i) => (
@@ -75,7 +121,10 @@ export default function SalesCopyEditor({ t, copy, onFieldChange, onCtaChange, o
       </div>
 
       <div>
-        <label className="font-black text-xs uppercase block mb-1">{t("sales_offer")}</label>
+        <div className="flex items-center justify-between gap-2 mb-1">
+          <label className="font-black text-xs uppercase">{t("sales_offer")}</label>
+          <RefineButton t={t} field="offer" label={t("sales_offer")} onRefine={onRefine} refining={refining} />
+        </div>
         <textarea
           value={copy.offer || ""}
           onChange={(e) => onFieldChange("offer", e.target.value)}

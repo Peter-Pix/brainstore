@@ -17,6 +17,7 @@ export default function SalesStep({ t, language, idea, marketing, sessionId, onB
   const [selected, setSelected] = useState([]);
   const [abPlan, setAbPlan] = useState("");
   const [abLoading, setAbLoading] = useState(false);
+  const [refining, setRefining] = useState({});
 
   useEffect(() => {
     generateCopy();
@@ -170,6 +171,89 @@ Return a short, concrete plan: hypothesis, exactly what is being tested, primary
     toast.success(t("sales_ab_saved"));
   };
 
+  const refine = async (field) => {
+    if (!copy) return;
+    setRefining((prev) => ({ ...prev, [field]: true }));
+
+    const context = `Headline: ${copy.headline || ""}
+Subheadline: ${copy.subheadline || ""}
+Body: ${copy.body || ""}
+CTAs: ${(copy.ctas || []).map((cta, i) => `${i + 1}. ${cta}`).join(" ")}
+Offer: ${copy.offer || ""}`;
+
+    const base = `You are an elite direct-response salesperson refining your own sales page. You are NOT writing a new page: the product, the promise, the offer and the structure stay exactly the same. You only make the existing copy better. Language: ${languageName(language)}. Product: ${idea.title}.
+
+CURRENT COPY:
+${context}
+`;
+
+    const instructions = {
+      all: `Rewrite every part, keeping the meaning, the claims and the offer identical. Sharper wording, more specificity and proof, stronger transitions, no clichés, tighter sentences. Keep the body roughly the same length and keep at least 4 CTAs in the same order.`,
+      headline: `Rewrite ONLY the headline. Same promise, sharper and more specific, 6-12 words, no clickbait, no emoji.`,
+      subheadline: `Rewrite ONLY the subheadline. It supports the headline and promises one concrete outcome. One sentence.`,
+      body: `Rewrite ONLY the body copy. Same structure, same claims, same offer. Improve flow, specificity and persuasion, cut clichés. Keep a similar length.`,
+      ctas: `Rewrite ONLY the calls to action. Keep exactly ${(copy.ctas || []).length} of them, in the same order and tied to the same moments of the page. Each short, imperative, with a reason to act now.`,
+      offer: `Rewrite ONLY the offer section. Same components, same price, same guarantee, but clearer, more concrete and more valuable sounding.`,
+    };
+
+    try {
+      if (field === "all") {
+        const result = await base44.integrations.Core.InvokeLLM({
+          prompt: `${base}
+${instructions.all}
+
+Return JSON with: headline, subheadline, body, ctas (array of at least 4), offer.`,
+          response_json_schema: {
+            type: "object",
+            properties: {
+              headline: { type: "string" },
+              subheadline: { type: "string" },
+              body: { type: "string" },
+              ctas: { type: "array", items: { type: "string" } },
+              offer: { type: "string" }
+            }
+          }
+        });
+        setCopy((prev) => ({
+          ...prev,
+          headline: result.headline || prev.headline,
+          subheadline: result.subheadline || prev.subheadline,
+          body: result.body || prev.body,
+          ctas: result.ctas?.length ? result.ctas : prev.ctas,
+          offer: result.offer || prev.offer,
+        }));
+      } else if (field === "ctas") {
+        const result = await base44.integrations.Core.InvokeLLM({
+          prompt: `${base}
+${instructions.ctas}
+
+Return JSON { values } with exactly ${(copy.ctas || []).length} strings.`,
+          response_json_schema: {
+            type: "object",
+            properties: { values: { type: "array", items: { type: "string" } } }
+          }
+        });
+        setCopy((prev) => ({ ...prev, ctas: result.values?.length ? result.values : prev.ctas }));
+      } else {
+        const result = await base44.integrations.Core.InvokeLLM({
+          prompt: `${base}
+${instructions[field]}
+
+Return JSON { value } with the new text only.`,
+          response_json_schema: {
+            type: "object",
+            properties: { value: { type: "string" } }
+          }
+        });
+        setCopy((prev) => ({ ...prev, [field]: result.value || prev[field] }));
+      }
+      toast.success(t("sales_refined"));
+    } catch (error) {
+      toast.error(t("generating"));
+    }
+    setRefining((prev) => ({ ...prev, [field]: false }));
+  };
+
   if (loading || failed || !copy) {
     return (
       <div
@@ -209,6 +293,8 @@ Return a short, concrete plan: hypothesis, exactly what is being tested, primary
           onCtaChange={onCtaChange}
           onSave={saveVariant}
           saving={saving}
+          onRefine={refine}
+          refining={refining}
         />
         <VariantManager
           t={t}
