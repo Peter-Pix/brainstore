@@ -1,23 +1,27 @@
 import { useState } from "react";
-import { base44 } from "@/api/base44Client";
 import { FileDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import ProjectPdfDocument from "@/components/project/pdf/ProjectPdfDocument";
 import { exportProjectPdf, pdfFileName } from "@/lib/projectPdf";
+import { generateDossier } from "@/lib/dossier";
 
 export default function ExportPdfButton({ session, t, language }) {
   const [busy, setBusy] = useState(false);
-  const [variants, setVariants] = useState([]);
+  const [stage, setStage] = useState("copy");
+  const [cached, setCached] = useState(null);
+  const [dossier, setDossier] = useState(null);
 
   const run = async () => {
     setBusy(true);
+    setStage("copy");
     try {
-      const page = await base44.entities.SalesVariant.filter(
-        { session_id: session.id },
-        { sort: "created_date", limit: 50 }
-      );
-      setVariants(page.items || []);
-      await new Promise((resolve) => setTimeout(resolve, 180));
+      const reuse = cached && cached.stamp === session.updated_date ? cached.copy : null;
+      const copy = reuse || (await generateDossier({ session, language }));
+      if (!reuse) setCached({ copy, stamp: session.updated_date });
+      setDossier(copy);
+      setStage("pdf");
+      await document.fonts.ready;
+      await new Promise((resolve) => setTimeout(resolve, 240));
       await exportProjectPdf({
         rootId: "project-pdf-root",
         fileName: pdfFileName(session.idea_title),
@@ -39,10 +43,10 @@ export default function ExportPdfButton({ session, t, language }) {
         style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
       >
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileDown className="w-4 h-4" />}
-        {busy ? t("pdf_exporting") : t("pdf_export")}
+        {busy ? (stage === "copy" ? t("pdf_writing") : t("pdf_exporting")) : t("pdf_export")}
       </button>
 
-      {busy && (
+      {dossier && (
         <div
           aria-hidden="true"
           style={{
@@ -53,7 +57,7 @@ export default function ExportPdfButton({ session, t, language }) {
             pointerEvents: "none",
           }}
         >
-          <ProjectPdfDocument session={session} variants={variants} t={t} language={language} />
+          <ProjectPdfDocument session={session} dossier={dossier} t={t} language={language} />
         </div>
       )}
     </>
