@@ -7,7 +7,7 @@ export const translations = {
 
     // Home - header
     app_title: "GENERÁTOR",
-    app_subtitle: "Vytvoř milionový AI nástroj ve 3 krocích → Nápad → Marketing → Kód",
+    app_subtitle: "Vytvoř AI nástroj ve 3 krocích → Nápad → Marketing → Kód",
 
     // Home - feature pills
     feat_fast: "RYCHLE",
@@ -19,7 +19,7 @@ export const translations = {
 
     // Home - step 1
     step1_title: "KROK 1: TVŮJ KONTEXT",
-    step1_placeholder: "Napiš něco o tom, jaký typ AI nástroje tě zajímá... (nebo nech prázdné pro obecné nápady)",
+    step1_placeholder: "Jaký typ AI nástroje tě zajímá... (nebo nech prázdné pro obecné nápady)",
     generate_btn: "GENERUJ NÁPADY",
     generating: "GENERUJI NÁPADY...",
 
@@ -50,7 +50,7 @@ export const translations = {
 
     // Home - loading
     generating_marketing: "GENERUJI MARKETING...",
-    generating_marketing_sub: "Analyzuji tvůj nápad a připravuji strategii...",
+    generating_marketing_sub: "Analyzuji nápad a připravuji strategii...",
 
     // Home - step 3
     marketing_strategy: "MARKETINGOVÁ STRATEGIE",
@@ -58,7 +58,7 @@ export const translations = {
     channels_title: "KANÁLY PROPAGACE",
     tactics_title: "MARKETINGOVÉ TAKTIKY",
     viral_title: "VIRÁLNÍ NÁPADY",
-    generate_prompt_btn: "VYGENERUJ PROMPT PRO AI KODÉRA",
+    generate_prompt_btn: "PROMPT PRO AI KODÉRA",
     generating_prompt: "VYTVÁŘÍM PROMPT...",
 
     // Home - step 4
@@ -160,8 +160,8 @@ export const translations = {
     nav_archive: "Archiwum",
     nav_settings: "Ustawienia",
 
-    app_title: "GENERATOR POMYSŁÓW AI",
-    app_subtitle: "Stwórz milionowe narzędzie AI w 3 krokach → Pomysł → Marketing → Kod",
+    app_title: "GENERATOR",
+    app_subtitle: "Stwórz narzędzie AI w 3 krokach → Pomysł → Marketing → Kod",
 
     feat_fast: "SZYBKO",
     feat_fast_desc: "pomysły w sekundy",
@@ -304,7 +304,7 @@ export const translations = {
     nav_archive: "Archive",
     nav_settings: "Settings",
 
-    app_title: "AI IDEA GENERATOR",
+    app_title: "GENERATOR",
     app_subtitle: "Build a million-dollar AI tool in 3 steps → Idea → Marketing → Code",
 
     feat_fast: "FAST",
@@ -315,7 +315,7 @@ export const translations = {
     feat_complete_desc: "Idea + Marketing + Code",
 
     step1_title: "STEP 1: YOUR CONTEXT",
-    step1_placeholder: "Write something about the type of AI tool you're interested in... (or leave blank for general ideas)",
+    step1_placeholder: "What AI tool you're interested in... (or leave blank for general ideas)",
     generate_btn: "GENERATE IDEAS",
     generating: "GENERATING IDEAS...",
 
