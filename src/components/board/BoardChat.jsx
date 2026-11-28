@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { Loader2, Send } from "lucide-react";
+import { Loader2, Send, Users } from "lucide-react";
 import { toast } from "sonner";
-import { BOARD_SEATS, DEFAULT_ROLES, getCharacter, getSeat } from "@/lib/board";
+import { DEFAULT_ROLES, getSeat } from "@/lib/board";
+import { askManager } from "@/lib/boardAsk";
 
-const languageName = (language) =>
-  language === "cs" ? "Czech" : language === "pl" ? "Polish" : "English";
-
-export default function BoardChat({ session, seat, character, t, language, onUpdate }) {
+export default function BoardChat({ session, seat, character, t, language, onUpdate, onAskAll, askingAll }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -25,11 +23,11 @@ export default function BoardChat({ session, seat, character, t, language, onUpd
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "nearest" });
-  }, [messages, sending]);
+  }, [messages, sending, askingAll]);
 
   const send = async () => {
     const text = input.trim();
-    if (!text || sending) return;
+    if (!text || sending || askingAll) return;
 
     setSending(true);
     setInput("");
@@ -41,69 +39,17 @@ export default function BoardChat({ session, seat, character, t, language, onUpd
         role: "user",
         content: text,
       });
-      const thread = [...messages, userMessage];
-      setMessages(thread);
+      setMessages((prev) => [...prev, userMessage]);
 
-      const others = BOARD_SEATS.filter((s) => s.id !== seat)
-        .map(
-          (s) =>
-            `${t(s.labelKey)} (${getCharacter(s.id, roles).name}): ${
-              session[s.sectionField] || "no entry yet"
-            }`
-        )
-        .join("\n\n");
-
-      const history = thread
-        .slice(-14)
-        .map((message) => `${message.role === "user" ? "FOUNDER" : message.character}: ${message.content}`)
-        .join("\n\n");
-
-      const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `You are ${character.name}, one of three managers on the board of a digital product project. Your seat: ${t(seatDef.labelKey)}.
-
-YOUR THINKING STYLE: ${character.style}
-
-PROJECT
-Name: ${session.idea_title}
-What it does: ${session.idea_description || "-"}
-Target audience: ${session.target_audience || "-"}
-Ideal buyer: ${session.ideal_buyer || "-"}
-Price level: ${session.price_level || "-"}
-Monetization: ${session.monetization || "-"}
-Competition: ${session.competition || "-"}
-Market gap: ${session.market_gap || "-"}
-Launch cost: ${session.cost_estimate ?? "-"} CZK, first year profit potential: ${session.profit_potential ?? "-"} CZK
-Best sales channel: ${session.best_sales_channel || "-"}
-
-PROJECT CONSTITUTION (already agreed by the board, binding):
-${session.board_master || "not written yet"}
-
-YOUR OWN SECTION of the shared document (you are the only one who writes here):
-${session[seatDef.sectionField] || "empty"}
-
-OTHER SEATS (read only, never edit their sections):
-${others}
-
-CONVERSATION SO FAR:
-${history}
-
-FOUNDER'S NEW MESSAGE:
-${text}
-
-RULES
-- Answer as ${character.name}, in ${languageName(language)}. Direct, concrete, opinionated. No fluff, no yes-man. Push back where the founder is wrong and say what you would do instead.
-- Use the numbers and decisions already on the board. If you disagree with the constitution, say so explicitly and propose the change.
-- Keep the reply short: at most 5 short paragraphs or a tight list.
-- Then rewrite YOUR OWN section: a compact summary of this project from your seat (decisions, numbers, commitments, risks, next actions). Keep everything still valid, refine it, add what this conversation produced. Short bullet lines, max 12 lines, no preamble, no markdown headers.
-
-Return JSON { reply, section }.`,
-        response_json_schema: {
-          type: "object",
-          properties: {
-            reply: { type: "string" },
-            section: { type: "string" }
-          }
-        }
+      const result = await askManager({
+        session,
+        seatDef,
+        character,
+        roles,
+        text,
+        history: messages.slice(-14),
+        language,
+        t,
       });
 
       const managerMessage = await base44.entities.BoardMessage.create({
@@ -121,6 +67,13 @@ Return JSON { reply, section }.`,
     setSending(false);
   };
 
+  const askAll = () => {
+    const text = input.trim();
+    if (!text || sending || askingAll) return;
+    setInput("");
+    onAskAll(text);
+  };
+
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -131,7 +84,7 @@ Return JSON { reply, section }.`,
       </div>
 
       <div className="border-[3px] border-black bg-gray-50 p-3 h-[380px] overflow-y-auto space-y-3">
-        {messages.length === 0 && !sending && (
+        {messages.length === 0 && !sending && !askingAll && (
           <p className="font-bold text-sm text-black/40">{t("board_chat_empty")}</p>
         )}
         {messages.map((message) => (
@@ -151,9 +104,10 @@ Return JSON { reply, section }.`,
             </div>
           </div>
         ))}
-        {sending && (
+        {(sending || askingAll) && (
           <div className="flex items-center gap-2 font-black text-xs uppercase text-black/50">
-            <Loader2 className="w-4 h-4 animate-spin" /> {t("board_chat_thinking")}
+            <Loader2 className="w-4 h-4 animate-spin" />
+            {askingAll ? t("board_asking") : t("board_chat_thinking")}
           </div>
         )}
         <div ref={endRef} />
@@ -172,14 +126,24 @@ Return JSON { reply, section }.`,
           placeholder={t("board_chat_placeholder")}
           className="flex-1 border-[3px] border-black p-3 font-bold text-sm min-h-[64px] resize-y focus:outline-none focus:shadow-[4px_4px_0px_0px_#facc15]"
         />
-        <button
-          type="button"
-          onClick={send}
-          disabled={sending || !input.trim()}
-          className="bg-black text-white border-4 border-black font-black uppercase text-xs px-4 flex items-center gap-2 disabled:opacity-40"
-        >
-          <Send className="w-4 h-4" /> {t("board_chat_send")}
-        </button>
+        <div className="flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={send}
+            disabled={sending || askingAll || !input.trim()}
+            className="bg-black text-white border-4 border-black font-black uppercase text-[11px] px-3 py-2 flex items-center justify-center gap-2 disabled:opacity-40"
+          >
+            <Send className="w-4 h-4" /> {t("board_chat_send")}
+          </button>
+          <button
+            type="button"
+            onClick={askAll}
+            disabled={sending || askingAll || !input.trim()}
+            className="bg-yellow-400 border-4 border-black font-black uppercase text-[11px] px-3 py-2 flex items-center justify-center gap-2 disabled:opacity-40"
+          >
+            <Users className="w-4 h-4" /> {t("board_ask_all")}
+          </button>
+        </div>
       </div>
     </div>
   );

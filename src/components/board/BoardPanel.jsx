@@ -1,15 +1,69 @@
 import { useState } from "react";
+import { base44 } from "@/api/base44Client";
+import { toast } from "sonner";
 import { BOARD_CHARACTERS, BOARD_SEATS, DEFAULT_ROLES, getCharacter } from "@/lib/board";
+import { askManager } from "@/lib/boardAsk";
 import BoardChat from "@/components/board/BoardChat";
 import BoardDocument from "@/components/board/BoardDocument";
 
 export default function BoardPanel({ session, t, language, onUpdate }) {
   const [seat, setSeat] = useState("growth");
+  const [askingAll, setAskingAll] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+
   const roles = { ...DEFAULT_ROLES, ...(session.board_roles || {}) };
   const character = getCharacter(seat, roles);
 
   const changeCharacter = async (id) => {
     await onUpdate({ board_roles: { ...roles, [seat]: id } });
+  };
+
+  const askAll = async (text) => {
+    setAskingAll(true);
+    try {
+      for (const seatDef of BOARD_SEATS) {
+        const member = getCharacter(seatDef.id, roles);
+        const page = await base44.entities.BoardMessage.filter(
+          { session_id: session.id, seat: seatDef.id },
+          { sort: "created_date", limit: 100 }
+        );
+        const history = (page.items || []).slice(-14);
+
+        await base44.entities.BoardMessage.create({
+          session_id: session.id,
+          seat: seatDef.id,
+          character: member.name,
+          role: "user",
+          content: text,
+        });
+
+        const result = await askManager({
+          session,
+          seatDef,
+          character: member,
+          roles,
+          text,
+          history,
+          language,
+          t,
+        });
+
+        await base44.entities.BoardMessage.create({
+          session_id: session.id,
+          seat: seatDef.id,
+          character: member.name,
+          role: "manager",
+          content: result.reply,
+        });
+
+        if (result.section) await onUpdate({ [seatDef.sectionField]: result.section });
+      }
+      setRefreshKey((key) => key + 1);
+      toast.success(t("board_ask_all_done"));
+    } catch (error) {
+      toast.error(t("board_error"));
+    }
+    setAskingAll(false);
   };
 
   return (
@@ -69,13 +123,15 @@ export default function BoardPanel({ session, t, language, onUpdate }) {
         </div>
 
         <BoardChat
-          key={seat}
+          key={`${seat}-${refreshKey}`}
           session={session}
           seat={seat}
           character={character}
           t={t}
           language={language}
           onUpdate={onUpdate}
+          onAskAll={askAll}
+          askingAll={askingAll}
         />
       </div>
     </div>
