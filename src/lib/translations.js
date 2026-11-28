@@ -6,7 +6,7 @@ export const translations = {
     nav_settings: "Nastavení",
 
     // Home - header
-    app_title: "AI NÁPAD GENERÁTOR",
+    app_title: "GENERÁTOR",
     app_subtitle: "Vytvoř milionový AI nástroj ve 3 krocích → Nápad → Marketing → Kód",
 
     // Home - feature pills
