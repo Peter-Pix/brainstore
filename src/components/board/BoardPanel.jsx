@@ -3,6 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
 import { BOARD_CHARACTERS, BOARD_SEATS, DEFAULT_ROLES, getCharacter } from "@/lib/board";
 import { runManagerTurn } from "@/lib/boardAsk";
+import { refreshConstitution } from "@/lib/boardConstitution";
 import BoardChat from "@/components/board/BoardChat";
 import BoardDocument from "@/components/board/BoardDocument";
 
@@ -44,6 +45,9 @@ export default function BoardPanel({ session, t, language, onUpdate }) {
 
         if (result.section) await onUpdate({ [seatDef.sectionField]: result.section });
       }
+      // All three entries are current now, so the constitution follows them.
+      const master = await refreshConstitution({ sessionId: session.id, t, language });
+      await onUpdate({ board_master: master });
       setRefreshKey((key) => key + 1);
       toast.success(t("board_ask_all_done"));
     } catch (error) {

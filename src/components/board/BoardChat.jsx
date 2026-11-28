@@ -4,6 +4,7 @@ import { Loader2, Send, Users } from "lucide-react";
 import { toast } from "sonner";
 import { DEFAULT_ROLES, getSeat } from "@/lib/board";
 import { runManagerTurn } from "@/lib/boardAsk";
+import { refreshConstitution } from "@/lib/boardConstitution";
 
 export default function BoardChat({ session, seat, character, t, language, onUpdate, onAskAll, askingAll }) {
   const [messages, setMessages] = useState([]);
@@ -45,7 +46,13 @@ export default function BoardChat({ session, seat, character, t, language, onUpd
       });
 
       setMessages((prev) => [...prev, managerMessage]);
-      if (section) await onUpdate({ [seatDef.sectionField]: section });
+      if (section) {
+        // The seat's notebook entry is rewritten from the conversation so far,
+        // then the constitution is re-assembled from all three current entries.
+        await onUpdate({ [seatDef.sectionField]: section });
+        const master = await refreshConstitution({ sessionId: session.id, t, language });
+        await onUpdate({ board_master: master });
+      }
     } catch (error) {
       toast.error(t("board_error"));
     }
