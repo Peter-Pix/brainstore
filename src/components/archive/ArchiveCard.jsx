@@ -3,12 +3,6 @@ import { Check, CheckCircle, ChevronDown, Download, Edit3, Trash2, X } from "luc
 import ResearchPanel from "@/components/ideas/ResearchPanel";
 import { VERDICT_STYLES, verdictLabel, hasResearch } from "@/lib/research";
 
-const STATUS_STYLES = {
-  completed: "bg-green-400",
-  marketing: "bg-blue-400",
-  idea: "bg-yellow-400",
-};
-
 function IconButton({ onClick, label, color, children }) {
   return (
     <button
@@ -42,17 +36,13 @@ export default function ArchiveCard({
   onToggleDetail,
 }) {
   const verdict = verdictLabel(t, session.verdict);
-  const mainBadge = verdict
-    ? { label: verdict, color: VERDICT_STYLES[session.verdict] || "bg-white" }
-    : {
-        label:
-          {
-            completed: t("session_status_completed"),
-            marketing: t("session_status_marketing"),
-            idea: t("session_status_idea"),
-          }[session.status] || session.status || "",
-        color: STATUS_STYLES[session.status] || "bg-white",
-      };
+  const categoryKey = session.status || (session.final_prompt ? "completed" : "idea");
+  const category =
+    {
+      idea: { label: t("cat_idea"), color: "bg-yellow-400" },
+      marketing: { label: t("cat_marketing"), color: "bg-pink-400" },
+      completed: { label: t("cat_prompt"), color: "bg-blue-400" },
+    }[categoryKey] || { label: session.status || "", color: "bg-white" };
 
   return (
     <motion.div
@@ -76,11 +66,18 @@ export default function ArchiveCard({
           >
             {selected && <Check className="w-4 h-4" />}
           </button>
-          {mainBadge.label && (
+          {category.label && (
             <span
-              className={`${mainBadge.color} border-[3px] border-black font-black text-[11px] px-2.5 py-1 uppercase tracking-wide`}
+              className={`${category.color} border-[3px] border-black font-black text-[11px] px-2.5 py-1 uppercase tracking-wide`}
             >
-              {mainBadge.label}
+              {category.label}
+            </span>
+          )}
+          {verdict && (
+            <span
+              className={`${VERDICT_STYLES[session.verdict] || "bg-white"} border-[3px] border-black font-black text-[11px] px-2.5 py-1 uppercase tracking-wide`}
+            >
+              {verdict}
             </span>
           )}
         </div>
