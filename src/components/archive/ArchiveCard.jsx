@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Check, CheckCircle, Download, Edit3, Trash2, X } from "lucide-react";
 import ArchiveMetrics from "@/components/archive/ArchiveMetrics";
+import { formatScore, totalScore } from "@/lib/scoring";
 
 const DIFFICULTY_STYLES = {
   low: "bg-green-400",
@@ -29,6 +30,7 @@ export default function ArchiveCard({
   session,
   index,
   t,
+  language,
   selected,
   onToggleSelect,
   isEditing,
@@ -41,6 +43,7 @@ export default function ArchiveCard({
   onExport,
 }) {
   const difficulty = DIFFICULTY_STYLES[session.difficulty] ? session.difficulty : null;
+  const score = totalScore(session.scores);
 
   return (
     <motion.div
@@ -64,6 +67,11 @@ export default function ArchiveCard({
           >
             {selected && <Check className="w-4 h-4" />}
           </button>
+          {score !== null && (
+            <span className="bg-black text-white border-[3px] border-black font-black text-[11px] px-2.5 py-1 uppercase tracking-wide tabular-nums">
+              {formatScore(score, language)} / 10
+            </span>
+          )}
           {difficulty && (
             <span
               className={`${DIFFICULTY_STYLES[difficulty]} border-[3px] border-black font-black text-[11px] px-2.5 py-1 uppercase tracking-wide`}

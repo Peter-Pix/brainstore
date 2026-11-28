@@ -285,6 +285,7 @@ export default function ArchivePage() {
                   session={session}
                   index={i}
                   t={t}
+                  language={language}
                   selected={selectedIds.includes(session.id)}
                   onToggleSelect={() =>
                     setSelectedIds((prev) =>

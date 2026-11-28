@@ -62,6 +62,11 @@ export const sortSessions = (sessions, sort) => {
   if (sort === "profit") {
     return list.sort((a, b) => (Number(b.profit_potential) || 0) - (Number(a.profit_potential) || 0));
   }
+  if (sort === "score") {
+    return list.sort(
+      (a, b) => (Number(b.scores?.total) || 0) - (Number(a.scores?.total) || 0)
+    );
+  }
   if (sort === "progress") {
     return list.sort((a, b) => {
       const aProgress = progressOf(a);

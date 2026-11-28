@@ -97,7 +97,7 @@ export default function ProjectDetail() {
           <ArrowLeft className="w-4 h-4" /> {t("project_back")}
         </Link>
 
-        <ProjectHeader session={session} t={t} />
+        <ProjectHeader session={session} t={t} language={language} />
 
         <Tabs defaultValue="roadmap">
           <TabsList className="w-full h-auto grid grid-cols-2 sm:grid-cols-5 gap-2 bg-transparent p-0">
@@ -159,7 +159,7 @@ export default function ProjectDetail() {
           </TabsContent>
 
           <TabsContent value="overview" className="mt-6">
-            <ProjectOverview session={session} t={t} onUpdate={updateSession} />
+            <ProjectOverview session={session} t={t} language={language} onUpdate={updateSession} />
           </TabsContent>
         </Tabs>
       </div>

@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Check, Edit3, X } from "lucide-react";
 import ResearchPanel from "@/components/ideas/ResearchPanel";
+import ProjectScore from "@/components/project/ProjectScore";
 import { hasResearch } from "@/lib/research";
 
-export default function ProjectOverview({ session, t, onUpdate }) {
+export default function ProjectOverview({ session, t, language, onUpdate }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState({});
 
@@ -84,6 +85,8 @@ export default function ProjectOverview({ session, t, onUpdate }) {
           </div>
         ))}
       </div>
+
+      <ProjectScore session={session} t={t} language={language} onUpdate={onUpdate} />
 
       {(hasResearch(session) || session.verdict_reason) && (
         <ResearchPanel research={session} t={t} />

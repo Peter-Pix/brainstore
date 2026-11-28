@@ -1,9 +1,11 @@
 import { VERDICT_STYLES, verdictLabel } from "@/lib/research";
+import { formatScore, totalScore } from "@/lib/scoring";
 
-export default function ProjectHeader({ session, t }) {
+export default function ProjectHeader({ session, t, language }) {
   const steps = session.roadmap || [];
   const done = steps.filter((step) => step.done).length;
   const verdict = verdictLabel(t, session.verdict);
+  const score = totalScore(session.scores);
 
   return (
     <div
@@ -18,12 +20,18 @@ export default function ProjectHeader({ session, t }) {
           )}
         </div>
         <div className="flex gap-2 flex-wrap">
-          {verdict && (
-            <span
-              className={`${VERDICT_STYLES[session.verdict] || "bg-white"} border-[3px] border-black font-black text-[11px] uppercase px-2.5 py-1`}
-            >
-              {verdict}
+          {score !== null ? (
+            <span className="bg-black text-white border-[3px] border-black font-black text-[11px] uppercase px-2.5 py-1 tabular-nums">
+              {formatScore(score, language)} / 10
             </span>
+          ) : (
+            verdict && (
+              <span
+                className={`${VERDICT_STYLES[session.verdict] || "bg-white"} border-[3px] border-black font-black text-[11px] uppercase px-2.5 py-1`}
+              >
+                {verdict}
+              </span>
+            )
           )}
           {steps.length > 0 && (
             <span className="bg-yellow-400 border-[3px] border-black font-black text-[11px] uppercase px-2.5 py-1">

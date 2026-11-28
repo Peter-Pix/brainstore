@@ -47,6 +47,7 @@ export default function ArchiveFilters({ t, filters, setFilters, shown, total })
       label: t("archive_sort"),
       options: [
         { value: "newest", label: t("archive_sort_newest") },
+        { value: "score", label: t("archive_sort_score") },
         { value: "cheapest", label: t("archive_sort_cheapest") },
         { value: "profit", label: t("archive_sort_profit") },
         { value: "progress", label: t("archive_sort_progress") },

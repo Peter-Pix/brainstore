@@ -82,6 +82,43 @@
       "type": "string",
       "description": "Stru\u010dn\u00e9 zd\u016fvodn\u011bn\u00ed verdiktu"
     },
+    "scores": {
+      "type": "object",
+      "description": "Kalibrovan\u00e9 hodnocen\u00ed projektu 1-10",
+      "properties": {
+        "demand": {
+          "type": "number"
+        },
+        "differentiation": {
+          "type": "number"
+        },
+        "feasibility": {
+          "type": "number"
+        },
+        "economics": {
+          "type": "number"
+        },
+        "speed": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "compared_with": {
+          "type": "number"
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "archive",
+            "absolute"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        }
+      }
+    },
     "marketing_data": {
       "type": "object",
       "description": "Ulo\u017een\u00e1 marketingov\u00e1 strategie projektu",
