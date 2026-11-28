@@ -140,6 +140,19 @@ Return JSON with: headline, subheadline, body (the whole page copy), ctas (array
     toast.success(t("sales_saved"));
   };
 
+  const saveAsNewVariant = async () => {
+    if (!copy) return;
+    setSaving(true);
+    const created = await base44.entities.SalesVariant.create({
+      ...toPayload(copy),
+      label: `Varianta ${String.fromCharCode(65 + variants.length)}`,
+    });
+    setVariants((prev) => [created, ...prev]);
+    setActiveId(created.id);
+    setSaving(false);
+    toast.success(t("sales_saved"));
+  };
+
   const loadVariant = (variant) => {
     setActiveId(variant.id);
     setCopy({
@@ -323,6 +336,7 @@ Return JSON { value } with the new text only.`,
           onFieldChange={onFieldChange}
           onCtaChange={onCtaChange}
           onSave={saveVariant}
+          onSaveAsNew={saveAsNewVariant}
           saving={saving}
           onRefine={refine}
           refining={refining}

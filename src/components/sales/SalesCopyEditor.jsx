@@ -17,7 +17,7 @@ function RefineButton({ t, field, label, onRefine, refining }) {
   );
 }
 
-export default function SalesCopyEditor({ t, copy, onFieldChange, onCtaChange, onSave, saving, onRefine, refining, updateMode }) {
+export default function SalesCopyEditor({ t, copy, onFieldChange, onCtaChange, onSave, onSaveAsNew, saving, onRefine, refining, updateMode }) {
   const ctaCount = copy.ctas?.length || 0;
 
   return (
@@ -41,6 +41,17 @@ export default function SalesCopyEditor({ t, copy, onFieldChange, onCtaChange, o
             {refining.all ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
             {refining.all ? t("sales_refining") : t("sales_refine_all")}
           </button>
+          {updateMode && (
+            <button
+              type="button"
+              onClick={onSaveAsNew}
+              disabled={saving}
+              className="bg-white border-4 border-black font-black uppercase text-sm px-3 py-2 disabled:opacity-50"
+              style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
+            >
+              {t("sales_save_as_new")}
+            </button>
+          )}
           <button
             type="button"
             onClick={onSave}
