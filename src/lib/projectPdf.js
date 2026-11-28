@@ -3,9 +3,10 @@ import html2canvas from "html2canvas";
 
 const PAGE_W = 794; // A4 width at 96 dpi
 const PAGE_H = 1123; // A4 height at 96 dpi
-const TOP_GAP = 40;
-const BOTTOM_GAP = 52;
-const USABLE = PAGE_H - TOP_GAP - BOTTOM_GAP;
+const TOP = 56; // top margin on pages after the first
+const BOTTOM = 74; // room for the footer
+const SCALE = 2;
+const SIDE = 52;
 
 const LOCALES = { cs: "cs-CZ", pl: "pl-PL", en: "en-GB" };
 
@@ -30,56 +31,63 @@ const measureBlocks = (node) => {
   const nodeTop = node.getBoundingClientRect().top;
   return Array.from(node.querySelectorAll("[data-pdf-block]")).map((el) => {
     const rect = el.getBoundingClientRect();
-    return { top: rect.top - nodeTop, bottom: rect.bottom - nodeTop };
+    return {
+      top: Math.floor(rect.top - nodeTop),
+      bottom: Math.ceil(rect.bottom - nodeTop),
+      heading: el.hasAttribute("data-pdf-heading"),
+    };
   });
 };
 
-// Page breaks fall on block boundaries, so no line is ever cut in half.
-const pageStarts = (blocks) => {
-  const starts = [0];
-  let cursor = 0;
-
-  blocks.forEach((block) => {
-    if (block.bottom - cursor <= USABLE) return;
-    if (block.top - cursor > 24) {
-      starts.push(block.top);
-      cursor = block.top;
-    }
-    while (block.bottom - cursor > USABLE) {
-      cursor += USABLE;
-      starts.push(cursor);
-    }
-  });
-
-  return starts;
+// Every page is filled with whole blocks only, so no line is ever cut in half.
+// A heading is never left alone at the bottom of a page.
+const planPages = (blocks) => {
+  const pages = [];
+  let i = 0;
+  while (i < blocks.length) {
+    const first = pages.length === 0;
+    const start = first ? 0 : blocks[i].top;
+    const limit = PAGE_H - BOTTOM - (first ? 0 : TOP);
+    let j = i;
+    while (j < blocks.length && blocks[j].bottom - start <= limit) j++;
+    if (j === i) j = i + 1;
+    while (j < blocks.length && j - 1 > i && blocks[j - 1].heading) j--;
+    pages.push({ start, end: blocks[j - 1].bottom + 2, first });
+    i = j;
+  }
+  return pages;
 };
 
-export async function exportProjectPdf({ rootId, fileName }) {
+const drawFooter = (ctx, title, index, total) => {
+  const y = (PAGE_H - 40) * SCALE;
+  ctx.fillStyle = "#e4e4e1";
+  ctx.fillRect(SIDE * SCALE, y - 14 * SCALE, (PAGE_W - SIDE * 2) * SCALE, SCALE);
+  ctx.fillStyle = "#6f6f6a";
+  ctx.font = `700 ${9 * SCALE}px 'Space Grotesk', Inter, sans-serif`;
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  ctx.fillText(`BRAINSTORE   ·   ${String(title || "").toUpperCase()}`, SIDE * SCALE, y + 4 * SCALE);
+  ctx.textAlign = "right";
+  ctx.fillText(`${index} / ${total}`, (PAGE_W - SIDE) * SCALE, y + 4 * SCALE);
+};
+
+export async function exportProjectPdf({ rootId, fileName, title }) {
   const node = document.getElementById(rootId);
   if (!node) throw new Error("PDF template not found");
 
-  const starts = pageStarts(measureBlocks(node));
-  const total = starts.length;
+  const pages = planPages(measureBlocks(node));
   const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
 
-  let previousY = 0;
+  for (let i = 0; i < pages.length; i++) {
+    const { start, end, first } = pages[i];
+    const height = Math.max(1, end - start);
 
-  for (let i = 0; i < total; i++) {
-    // Each page starts a little above its first block, but never before the end
-    // of the previous page's content, so nothing is printed twice.
-    const y =
-      i === 0
-        ? 0
-        : Math.max(0, starts[i] - TOP_GAP, previousY + PAGE_H - BOTTOM_GAP);
-    previousY = y;
-    const height = Math.max(1, Math.min(PAGE_H, node.offsetHeight - y));
-
-    const canvas = await html2canvas(node, {
-      scale: 2,
+    const slice = await html2canvas(node, {
+      scale: SCALE,
       backgroundColor: "#ffffff",
       useCORS: true,
       logging: false,
-      y,
+      y: start,
       height,
       windowWidth: PAGE_W,
       windowHeight: node.scrollHeight,
@@ -87,14 +95,17 @@ export async function exportProjectPdf({ rootId, fileName }) {
       scrollY: 0,
     });
 
-    if (i > 0) pdf.addPage();
-    pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 210, (height / PAGE_W) * 210);
+    const page = document.createElement("canvas");
+    page.width = PAGE_W * SCALE;
+    page.height = PAGE_H * SCALE;
+    const ctx = page.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, page.width, page.height);
+    ctx.drawImage(slice, 0, (first ? 0 : TOP) * SCALE);
+    drawFooter(ctx, title, i + 1, pages.length);
 
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(7.5);
-    pdf.setTextColor(150, 150, 150);
-    pdf.text("Brainstore", 14, 291);
-    pdf.text(`${i + 1} / ${total}`, 196, 291, { align: "right" });
+    if (i > 0) pdf.addPage();
+    pdf.addImage(page.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 210, 297);
   }
 
   pdf.save(fileName);

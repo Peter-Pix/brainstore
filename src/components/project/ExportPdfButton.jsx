@@ -25,6 +25,7 @@ export default function ExportPdfButton({ session, t, language }) {
       await exportProjectPdf({
         rootId: "project-pdf-root",
         fileName: pdfFileName(session.idea_title),
+        title: session.idea_title,
       });
       toast.success(t("pdf_done"));
     } catch (error) {

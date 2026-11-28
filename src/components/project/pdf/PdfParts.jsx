@@ -1,130 +1,97 @@
 export const INK = "#0a0a0a";
 export const PAPER = "#ffffff";
-export const MUTED = "#6f6f6a";
+export const MUTED = "#5f5f5a";
 export const LINE = "#e4e4e1";
 export const ACCENT = "#facc15";
 export const SURFACE = "#f6f6f4";
 export const HEAD = "'Space Grotesk', Inter, sans-serif";
 export const BODY = "Inter, system-ui, -apple-system, sans-serif";
-export const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
 
 export const labelStyle = {
-  fontSize: 8.5,
-  fontWeight: 800,
+  fontSize: 9,
+  fontWeight: 700,
   textTransform: "uppercase",
   letterSpacing: "0.1em",
   color: MUTED,
+  lineHeight: "14px",
 };
 
-export function paragraphs(text, split = /\n{2,}/) {
-  return String(text || "")
-    .split(split)
-    .map((part) => part.trim())
-    .filter(Boolean);
-}
-
-const TONES = {
-  paper: { background: PAPER, color: INK },
-  ink: { background: INK, color: "#ffffff" },
-  surface: { background: SURFACE, color: INK },
-  accent: { background: ACCENT, color: INK },
-};
-
-export function Band({ tone = "paper", pad = "0 52px", style, children }) {
-  return <div style={{ ...TONES[tone], padding: pad, ...style }}>{children}</div>;
-}
+// Boxes are centred with line-height, not flexbox: the PDF renderer places text
+// inside flex boxes a few pixels too low.
+const box = (size, background, color, fontSize) => ({
+  width: size,
+  height: size,
+  flexShrink: 0,
+  background,
+  color,
+  fontFamily: HEAD,
+  fontSize,
+  fontWeight: 700,
+  lineHeight: `${size}px`,
+  textAlign: "center",
+});
 
 export function Kicker({ children, color = MUTED, style }) {
   return <p style={{ ...labelStyle, color, margin: 0, ...style }}>{children}</p>;
 }
 
-export function SectionTitle({ num, title, light, style }) {
+export function SectionTitle({ num, title }) {
   return (
     <div
       data-pdf-block
-      style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 30, ...style }}
+      data-pdf-heading
+      style={{ display: "flex", alignItems: "center", gap: 12, paddingTop: 34 }}
     >
-      <span
-        style={{
-          width: 22,
-          height: 22,
-          flexShrink: 0,
-          background: ACCENT,
-          color: INK,
-          fontFamily: MONO,
-          fontSize: 10,
-          fontWeight: 700,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        {num}
-      </span>
+      <span style={box(24, ACCENT, INK, 11)}>{num}</span>
       <span
         style={{
           fontFamily: HEAD,
-          fontSize: 13,
+          fontSize: 14,
           fontWeight: 700,
-          letterSpacing: "0.08em",
+          lineHeight: "24px",
+          letterSpacing: "0.07em",
           textTransform: "uppercase",
-          color: light ? "#ffffff" : INK,
         }}
       >
         {title}
       </span>
-      <span style={{ flex: 1, height: 1, background: light ? "rgba(255,255,255,0.22)" : LINE }} />
+      <span style={{ flex: 1, height: 1, background: LINE }} />
     </div>
   );
 }
 
-export function Para({ children, light, muted, style }) {
+export function Para({ children, style }) {
   if (!children) return null;
   return (
     <p
       data-pdf-block
-      style={{
-        fontSize: 11.5,
-        lineHeight: 1.68,
-        fontWeight: 500,
-        color: light ? "rgba(255,255,255,0.78)" : muted ? MUTED : INK,
-        margin: "10px 0 0",
-        ...style,
-      }}
+      style={{ fontSize: 12, lineHeight: 1.7, fontWeight: 400, color: INK, margin: 0, padding: "12px 0 0", ...style }}
     >
       {children}
     </p>
   );
 }
 
-export function SubLabel({ children, style }) {
+export function SubLabel({ children }) {
   return (
-    <p data-pdf-block style={{ ...labelStyle, color: INK, margin: "18px 0 0", ...style }}>
+    <p data-pdf-block data-pdf-heading style={{ ...labelStyle, color: INK, margin: 0, padding: "20px 0 4px" }}>
       {children}
     </p>
   );
 }
 
-export function Stat({ label, value, first, small }) {
+export function Stat({ label, value, first }) {
   return (
     <div
       style={{
         flex: 1,
-        paddingLeft: first ? 0 : 14,
-        marginLeft: first ? 0 : 14,
+        minWidth: 0,
+        paddingLeft: first ? 0 : 16,
         borderLeft: first ? "none" : `1px solid ${LINE}`,
       }}
     >
-      <p style={{ ...labelStyle, margin: 0 }}>{label}</p>
-      <p
-        style={{
-          fontFamily: HEAD,
-          fontSize: small ? 13 : 19,
-          fontWeight: 700,
-          lineHeight: 1.28,
-          margin: "6px 0 0",
-        }}
-      >
+      <p style={{ ...labelStyle, margin: 0, height: 28 }}>{label}</p>
+      <p style={{ fontFamily: HEAD, fontSize: 14, fontWeight: 700, lineHeight: 1.35, margin: "4px 0 0" }}>
         {value}
       </p>
     </div>
@@ -133,93 +100,71 @@ export function Stat({ label, value, first, small }) {
 
 export function Card({ index, title, text }) {
   return (
-    <div
-      style={{
-        flex: 1,
-        background: SURFACE,
-        borderTop: `3px solid ${INK}`,
-        padding: "14px 14px 16px",
-      }}
-    >
-      <span style={{ fontFamily: MONO, fontSize: 9.5, fontWeight: 700, color: MUTED }}>
-        {index}
-      </span>
-      <p style={{ fontFamily: HEAD, fontSize: 12, fontWeight: 700, lineHeight: 1.3, margin: "8px 0 0" }}>
-        {title}
-      </p>
-      <p style={{ fontSize: 10.5, lineHeight: 1.6, color: MUTED, margin: "6px 0 0" }}>{text}</p>
+    <div style={{ flex: 1, minWidth: 0, background: SURFACE, borderTop: `3px solid ${INK}`, padding: "16px 16px 20px" }}>
+      <p style={{ ...labelStyle, margin: 0 }}>{index}</p>
+      <p style={{ fontFamily: HEAD, fontSize: 13, fontWeight: 700, lineHeight: 1.35, margin: "8px 0 0" }}>{title}</p>
+      <p style={{ fontSize: 11, lineHeight: 1.65, color: MUTED, margin: "8px 0 0" }}>{text}</p>
     </div>
   );
 }
 
 export function StepRow({ index, title, text }) {
   return (
-    <div
-      data-pdf-block
-      style={{ display: "flex", gap: 14, padding: "12px 0", borderBottom: `1px solid ${LINE}` }}
-    >
-      <span
-        style={{
-          width: 26,
-          height: 26,
-          flexShrink: 0,
-          background: INK,
-          color: "#ffffff",
-          fontFamily: MONO,
-          fontSize: 11,
-          fontWeight: 700,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        {index}
-      </span>
-      <div style={{ flex: 1 }}>
-        <p style={{ fontFamily: HEAD, fontSize: 12.5, fontWeight: 700, lineHeight: 1.35, margin: 0 }}>
-          {title}
-        </p>
-        <p style={{ fontSize: 11, lineHeight: 1.62, color: MUTED, margin: "4px 0 0" }}>{text}</p>
+    <div data-pdf-block style={{ display: "flex", gap: 16, padding: "14px 0", borderBottom: `1px solid ${LINE}` }}>
+      <span style={box(26, INK, "#ffffff", 12)}>{index}</span>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <p style={{ fontFamily: HEAD, fontSize: 13, fontWeight: 700, lineHeight: "26px", margin: 0 }}>{title}</p>
+        <p style={{ fontSize: 11.5, lineHeight: 1.65, color: MUTED, margin: "2px 0 0" }}>{text}</p>
       </div>
     </div>
   );
 }
 
-export function CheckRow({ children, last }) {
+export function PitfallRow({ title, text }) {
   return (
     <div
       data-pdf-block
-      style={{
-        display: "flex",
-        gap: 10,
-        alignItems: "flex-start",
-        padding: "9px 0",
-        borderBottom: last ? "none" : `1px solid ${LINE}`,
-      }}
+      style={{ background: SURFACE, borderLeft: `4px solid ${ACCENT}`, padding: "14px 18px 16px", marginTop: 10 }}
     >
-      <span
-        style={{ width: 12, height: 12, flexShrink: 0, border: `2px solid ${INK}`, marginTop: 3 }}
-      />
-      <span style={{ fontSize: 11.5, lineHeight: 1.6, fontWeight: 500 }}>{children}</span>
+      <p style={{ fontFamily: HEAD, fontSize: 13, fontWeight: 700, lineHeight: 1.35, margin: 0 }}>{title}</p>
+      <p style={{ fontSize: 11.5, lineHeight: 1.65, color: MUTED, margin: "4px 0 0" }}>{text}</p>
     </div>
   );
 }
 
-export function PlayerRow({ name, note, last }) {
+export function CheckRow({ children }) {
   return (
-    <div
-      data-pdf-block
-      style={{
-        display: "flex",
-        gap: 14,
-        padding: "8px 0",
-        borderBottom: last ? "none" : `1px solid ${LINE}`,
-      }}
-    >
-      <span style={{ width: 128, flexShrink: 0, fontFamily: HEAD, fontSize: 11.5, fontWeight: 700 }}>
+    <div data-pdf-block style={{ display: "flex", gap: 14, padding: "11px 0", borderBottom: `1px solid ${LINE}` }}>
+      <span style={{ width: 13, height: 13, flexShrink: 0, border: `2px solid ${INK}`, marginTop: 3, boxSizing: "border-box" }} />
+      <span style={{ flex: 1, minWidth: 0, fontSize: 12, lineHeight: 1.6 }}>{children}</span>
+    </div>
+  );
+}
+
+export function PlayerRow({ name, note }) {
+  return (
+    <div data-pdf-block style={{ display: "flex", gap: 16, padding: "10px 0", borderBottom: `1px solid ${LINE}` }}>
+      <span style={{ width: 130, flexShrink: 0, fontFamily: HEAD, fontSize: 12, fontWeight: 700, lineHeight: 1.6 }}>
         {name}
       </span>
-      <span style={{ flex: 1, fontSize: 11, lineHeight: 1.6, color: MUTED }}>{note}</span>
+      <span style={{ flex: 1, minWidth: 0, fontSize: 11.5, lineHeight: 1.6, color: MUTED }}>{note}</span>
+    </div>
+  );
+}
+
+export function RoadmapRow({ index, done, title, description, meta }) {
+  return (
+    <div data-pdf-block style={{ display: "flex", gap: 14, padding: "11px 0", borderBottom: `1px solid ${LINE}` }}>
+      <span style={{ ...box(22, done ? INK : SURFACE, done ? "#ffffff" : INK, 10), fontSize: 10 }}>
+        {done ? "✓" : index}
+      </span>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <p style={{ fontFamily: HEAD, fontSize: 12.5, fontWeight: 700, lineHeight: "22px", margin: 0 }}>{title}</p>
+        {meta && <p style={{ ...labelStyle, margin: "1px 0 0" }}>{meta}</p>}
+        {description && (
+          <p style={{ fontSize: 11, lineHeight: 1.6, color: MUTED, margin: "4px 0 0" }}>{description}</p>
+        )}
+      </div>
     </div>
   );
 }
