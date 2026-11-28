@@ -31,6 +31,18 @@ export const translations = {
     why_works: "Proč to funguje",
     select_idea: "VYBRAT TENTO NÁPAD",
 
+    // Home - market research
+    research_toggle: "RESEARCH TRHU",
+    res_competition: "Konkurence",
+    res_gap: "Mezera na trhu",
+    res_price: "Cenová hladina",
+    res_buyer: "Komu prodávat",
+    res_time: "Cesta k 1. prodeji",
+    res_verdict: "Verdikt",
+    verdict_high: "VYSOKÝ POTENCIÁL",
+    verdict_medium: "STŘEDNÍ POTENCIÁL",
+    verdict_low: "NÍZKÝ POTENCIÁL",
+
     // Home - loading
     generating_marketing: "GENERUJI MARKETING...",
     generating_marketing_sub: "Analyzuji tvůj nápad a připravuji strategii...",
@@ -126,6 +138,17 @@ export const translations = {
     why_works: "Dlaczego to działa",
     select_idea: "WYBIERZ TEN POMYSŁ",
 
+    research_toggle: "RESEARCH RYNKU",
+    res_competition: "Konkurencja",
+    res_gap: "Luka na rynku",
+    res_price: "Poziom cenowy",
+    res_buyer: "Komu sprzedawać",
+    res_time: "Droga do 1. sprzedaży",
+    res_verdict: "Werdykt",
+    verdict_high: "WYSOKI POTENCJAŁ",
+    verdict_medium: "ŚREDNI POTENCJAŁ",
+    verdict_low: "NISKI POTENCJAŁ",
+
     generating_marketing: "GENERUJĘ MARKETING...",
     generating_marketing_sub: "Analizuję Twój pomysł i przygotowuję strategię...",
 
@@ -214,6 +237,17 @@ export const translations = {
     monetization: "Monetization",
     why_works: "Why it works",
     select_idea: "SELECT THIS IDEA",
+
+    research_toggle: "MARKET RESEARCH",
+    res_competition: "Competition",
+    res_gap: "Market gap",
+    res_price: "Price level",
+    res_buyer: "Who to sell to",
+    res_time: "Path to first sale",
+    res_verdict: "Verdict",
+    verdict_high: "HIGH POTENTIAL",
+    verdict_medium: "MEDIUM POTENTIAL",
+    verdict_low: "LOW POTENTIAL",
 
     generating_marketing: "GENERATING MARKETING...",
     generating_marketing_sub: "Analyzing your idea and preparing a strategy...",

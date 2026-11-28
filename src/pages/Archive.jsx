@@ -1,16 +1,19 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { base44 } from "@/api/base44Client";
-import { Archive, Download, Trash2, Edit3, CheckCircle, X } from "lucide-react";
+import { Archive, Download, Trash2, Edit3, CheckCircle, X, ChevronDown, Search } from "lucide-react";
 import { toast } from "sonner";
 import { getT } from "@/lib/translations";
 import { loadSettings } from "@/lib/SettingsContext";
+import ResearchPanel from "@/components/ideas/ResearchPanel";
+import { VERDICT_STYLES, verdictLabel, hasResearch } from "@/lib/research";
 
 export default function ArchivePage() {
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState(null);
   const [editData, setEditData] = useState({});
+  const [openResearch, setOpenResearch] = useState({});
   const language = loadSettings().language;
   const t = getT(language);
 
@@ -62,6 +65,24 @@ export default function ArchivePage() {
       ``,
       `[${t("field_monetization")}]`,
       session.monetization || "-",
+      ``,
+      `[${t("res_competition")}]`,
+      session.competition || "-",
+      ``,
+      `[${t("res_gap")}]`,
+      session.market_gap || "-",
+      ``,
+      `[${t("res_price")}]`,
+      session.price_level || "-",
+      ``,
+      `[${t("res_buyer")}]`,
+      session.ideal_buyer || "-",
+      ``,
+      `[${t("res_time")}]`,
+      session.time_to_first_sale || "-",
+      ``,
+      `[${t("res_verdict")}]`,
+      [verdictLabel(t, session.verdict), session.verdict_reason].filter(Boolean).join(": ") || "-",
       ``,
       `[${t("field_prompt")}]`,
       session.final_prompt || t("no_prompt"),
@@ -146,6 +167,11 @@ export default function ArchivePage() {
                         {statusLabel(session.status)}
                       </span>
                       <h2 className="text-xl font-black uppercase">{session.idea_title}</h2>
+                      {session.verdict && (
+                        <span className={`${VERDICT_STYLES[session.verdict] || "bg-white"} border-4 border-black font-black text-xs px-3 py-1 uppercase`}>
+                          {verdictLabel(t, session.verdict)}
+                        </span>
+                      )}
                     </div>
                     <p className="text-xs font-bold text-black/50 flex-shrink-0 self-center">
                       {new Date(session.created_date).toLocaleDateString()}
@@ -218,6 +244,28 @@ export default function ArchivePage() {
                           </div>
                         )}
                       </div>
+
+                      {(hasResearch(session) || session.verdict_reason) && (
+                        <div>
+                          <motion.button
+                            onClick={() => setOpenResearch((prev) => ({ ...prev, [session.id]: !prev[session.id] }))}
+                            className="w-full bg-white border-[3px] border-black font-black uppercase text-xs py-2 px-3 flex items-center justify-between gap-2"
+                            whileHover={{ x: 3 }}
+                            whileTap={{ scale: 0.98 }}
+                          >
+                            <span className="flex items-center gap-2">
+                              <Search className="w-4 h-4" /> {t("research_toggle")}
+                            </span>
+                            <motion.span animate={{ rotate: openResearch[session.id] ? 180 : 0 }} transition={{ duration: 0.2 }}>
+                              <ChevronDown className="w-4 h-4" />
+                            </motion.span>
+                          </motion.button>
+                          <AnimatePresence>
+                            {openResearch[session.id] && <ResearchPanel research={session} t={t} />}
+                          </AnimatePresence>
+                        </div>
+                      )}
+
                       {session.final_prompt && (
                         <div className="bg-gray-50 border-[3px] border-black p-4 max-h-[100px] overflow-hidden relative">
                           <p className="font-bold text-xs leading-relaxed text-black/70 line-clamp-3">{session.final_prompt}</p>

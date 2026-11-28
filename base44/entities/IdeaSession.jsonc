@@ -12,11 +12,49 @@
     },
     "target_audience": {
       "type": "string",
-      "description": "C\u00edlov\u00e9 publikum"
+      "description": "C\u00edlov\u00e1 skupina"
     },
     "monetization": {
       "type": "string",
       "description": "Zp\u016fsob zpen\u011b\u017een\u00ed"
+    },
+    "competition": {
+      "type": "string",
+      "description": "Konkurence na trhu a jak je siln\u00e1"
+    },
+    "market_gap": {
+      "type": "string",
+      "description": "Mezera na trhu, kterou n\u00e1pad vypl\u0148uje"
+    },
+    "price_level": {
+      "type": "string",
+      "description": "Doporu\u010den\u00e1 cenov\u00e1 hladina"
+    },
+    "ideal_buyer": {
+      "type": "string",
+      "description": "Komu produkt prod\u00e1v\u00e1me a kdo rozhoduje o koupi"
+    },
+    "time_to_first_sale": {
+      "type": "string",
+      "description": "Odhad cesty od nuly k prvn\u00edmu prodeji"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red"
+      ],
+      "description": "Potenci\u00e1l n\u00e1padu na profit"
+    },
+    "verdict_reason": {
+      "type": "string",
+      "description": "Stru\u010dn\u00e9 zd\u016fvodn\u011bn\u00ed verdiktu"
     },
     "marketing_ideas": {
       "type": "array",

@@ -2,10 +2,11 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { base44 } from "@/api/base44Client";
 import { Textarea } from "@/components/ui/textarea";
-import { Lightbulb, Rocket, Sparkles, ArrowRight, Loader2, Copy, CheckCircle, Zap, TrendingUp, Target, Megaphone } from "lucide-react";
+import { Lightbulb, Rocket, Sparkles, Loader2, Copy, CheckCircle, Zap, TrendingUp, Target, Megaphone } from "lucide-react";
 import { toast } from "sonner";
 import { getT } from "@/lib/translations";
 import { loadSettings } from "@/lib/SettingsContext";
+import IdeaCard from "@/components/ideas/IdeaCard";
 
 export default function Home() {
   const settings = loadSettings();
@@ -23,25 +24,33 @@ export default function Home() {
     setLoading(true);
     try {
       const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `You are an expert on AI tools and startups. The user wants to brainstorm AI tool ideas.
+        prompt: `You are an investor and product strategist. You only pick ideas with real commercial potential.
 
 User context: "${userInput || 'General AI tools for business'}"
 
-Generate ${settings.ideaCount} specific monetizable AI tool ideas. Each idea must be practical and realistic.
-Respond in this language: ${settings.language === 'cs' ? 'Czech' : settings.language === 'pl' ? 'Polish' : 'English'}.
+YOUR TASK:
+1. Research the market: which competing products already exist and how strong they are.
+2. Generate ${settings.ideaCount} AI tool ideas that genuinely help people and have a clear path to profit.
+3. Reject ideas that only look great but nobody would pay for, or where the market is already saturated. Fewer strong ideas are better than ${settings.ideaCount} average ones.
 
-Respond JSON:
-{
-  "ideas": [
-    {
-      "title": "Tool name",
-      "description": "Short description (2-3 sentences)",
-      "target_audience": "Who it's for",
-      "monetization": "How to monetize",
-      "why_it_works": "Why it will work"
-    }
-  ]
-}`,
+For every idea fill in:
+- title: tool name
+- description: 2-3 sentences on what it does and which pain it solves
+- target_audience: the single best target audience, specific (not "companies", but e.g. "dentists in small private practices")
+- monetization: exactly how the tool makes money
+- why_it_works: why it works right now
+- competition: who is already on the market (concrete products or solution types) and how strong they are
+- market_gap: what competitors miss or do badly, where the opening is
+- price_level: realistic price level, e.g. "49 USD/month per user" or a range with reasoning
+- ideal_buyer: who actually buys and who decides about the purchase
+- time_to_first_sale: how fast one can realistically go from zero to the first sale, e.g. "2-4 weeks"
+- verdict: "high", "medium" or "low" based on the chance of profit
+- verdict_reason: one sentence explaining the verdict
+
+Respond in this language: ${settings.language === 'cs' ? 'Czech' : settings.language === 'pl' ? 'Polish' : 'English'}.
+Be critical, concrete and sober. No generic phrases, no hype.`,
+        add_context_from_internet: true,
+        model: "gemini_3_flash",
         response_json_schema: {
           type: "object",
           properties: {
@@ -54,7 +63,14 @@ Respond JSON:
                   description: { type: "string" },
                   target_audience: { type: "string" },
                   monetization: { type: "string" },
-                  why_it_works: { type: "string" }
+                  why_it_works: { type: "string" },
+                  competition: { type: "string" },
+                  market_gap: { type: "string" },
+                  price_level: { type: "string" },
+                  ideal_buyer: { type: "string" },
+                  time_to_first_sale: { type: "string" },
+                  verdict: { type: "string", enum: ["high", "medium", "low"] },
+                  verdict_reason: { type: "string" }
                 }
               }
             }
@@ -80,6 +96,9 @@ Respond JSON:
 Name: ${idea.title}
 Description: ${idea.description}
 Target audience: ${idea.target_audience}
+Ideal buyer: ${idea.ideal_buyer || idea.target_audience}
+Price level: ${idea.price_level || 'not specified'}
+Market gap: ${idea.market_gap || 'not specified'}
 
 Respond in this language: ${settings.language === 'cs' ? 'Czech' : settings.language === 'pl' ? 'Polish' : 'English'}.
 
@@ -152,6 +171,13 @@ Create this perfect prompt as one coherent paragraph.`,
         idea_description: selectedIdea.description,
         target_audience: selectedIdea.target_audience,
         monetization: selectedIdea.monetization,
+        competition: selectedIdea.competition,
+        market_gap: selectedIdea.market_gap,
+        price_level: selectedIdea.price_level,
+        ideal_buyer: selectedIdea.ideal_buyer,
+        time_to_first_sale: selectedIdea.time_to_first_sale,
+        verdict: selectedIdea.verdict,
+        verdict_reason: selectedIdea.verdict_reason,
         marketing_ideas: marketingData.marketing_tactics,
         final_prompt: result.prompt,
         status: "completed"
@@ -185,14 +211,6 @@ Create this perfect prompt as one coherent paragraph.`,
     initial: { opacity: 0, x: 60, scale: 0.97 },
     animate: { opacity: 1, x: 0, scale: 1, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } },
     exit: { opacity: 0, x: -60, scale: 0.97, transition: { duration: 0.25 } }
-  };
-
-  const cardVariants = {
-    initial: { opacity: 0, y: 40 },
-    animate: (i) => ({
-      opacity: 1, y: 0,
-      transition: { duration: 0.4, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }
-    })
   };
 
   const navSteps = [
@@ -354,64 +372,14 @@ Create this perfect prompt as one coherent paragraph.`,
 
               <div className="grid md:grid-cols-2 gap-8">
                 {ideas.map((idea, index) => (
-                  <motion.div
+                  <IdeaCard
                     key={index}
-                    custom={index}
-                    variants={cardVariants}
-                    initial="initial"
-                    animate="animate"
-                    className={`border-4 border-black ${colors[index]} p-6 cursor-pointer`}
-                    style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
-                    whileHover={{ y: -6, scale: 1.02, boxShadow: "14px 14px 0px 0px rgba(0,0,0,1)" }}
-                    transition={{ duration: 0.2 }}
-                    onClick={() => generateMarketing(idea)}
-                  >
-                    <div className="space-y-4">
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-2xl font-black uppercase leading-tight">{idea.title}</h3>
-                        <motion.span
-                          className="bg-black text-white font-black text-xl w-10 h-10 flex items-center justify-center flex-shrink-0"
-                          whileHover={{ scale: 1.2, rotate: 10 }}
-                        >
-                          {index + 1}
-                        </motion.span>
-                      </div>
-                      <p className="font-bold text-black/80">{idea.description}</p>
-
-                      <div className="space-y-2">
-                        {[
-                          { emoji: "🎯", text: idea.target_audience, label: t("target") },
-                          { emoji: "💰", text: idea.monetization, label: t("monetization") },
-                        ].map((row, ri) => (
-                          <motion.div
-                            key={ri}
-                            className="bg-white border-[3px] border-black p-3"
-                            whileHover={{ x: 5 }}
-                            transition={{ duration: 0.15 }}
-                          >
-                            <p className="font-bold text-sm">{row.emoji} {row.text}</p>
-                          </motion.div>
-                        ))}
-                        <motion.div
-                          className="bg-black text-white p-3"
-                          whileHover={{ x: 5 }}
-                          transition={{ duration: 0.15 }}
-                        >
-                          <p className="font-bold text-sm">✨ {idea.why_it_works}</p>
-                        </motion.div>
-                      </div>
-
-                      <motion.button
-                        className="w-full bg-black text-white border-4 border-black font-black uppercase flex items-center justify-center gap-2 py-3"
-                        style={{ boxShadow: "4px 4px 0px 0px rgba(255,255,255,0.4)" }}
-                        whileHover={{ gap: "20px" }}
-                        transition={{ duration: 0.2 }}
-                      >
-                        {t("select_idea")}
-                        <ArrowRight className="w-5 h-5" />
-                      </motion.button>
-                    </div>
-                  </motion.div>
+                    idea={idea}
+                    index={index}
+                    color={colors[index % colors.length]}
+                    t={t}
+                    onSelect={() => generateMarketing(idea)}
+                  />
                 ))}
               </div>
             </motion.div>
