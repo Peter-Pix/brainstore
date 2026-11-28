@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
 import { BOARD_CHARACTERS, BOARD_SEATS, DEFAULT_ROLES, getCharacter } from "@/lib/board";
@@ -11,6 +11,14 @@ export default function BoardPanel({ session, t, language, onUpdate }) {
   const [seat, setSeat] = useState("growth");
   const [askingAll, setAskingAll] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const chatRef = useRef(null);
+
+  const selectSeat = (seatId, scrollToChat = false) => {
+    setSeat(seatId);
+    if (scrollToChat) {
+      chatRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   const roles = { ...DEFAULT_ROLES, ...(session.board_roles || {}) };
   const character = getCharacter(seat, roles);
@@ -64,10 +72,11 @@ export default function BoardPanel({ session, t, language, onUpdate }) {
         language={language}
         onUpdate={onUpdate}
         activeSeat={seat}
-        onSelectSeat={setSeat}
+        onSelectSeat={selectSeat}
       />
 
       <div
+        ref={chatRef}
         className="border-4 border-black bg-white p-5 space-y-4"
         style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
       >

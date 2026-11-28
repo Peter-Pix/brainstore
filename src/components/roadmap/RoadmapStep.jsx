@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { ArrowLeft, Check, CheckCircle, Clock, Copy, Loader2, RefreshCw, Sparkles, Wallet } from "lucide-react";
+import { ArrowLeft, CheckCircle, Copy, Loader2, RefreshCw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { constitutionBlock, languageName } from "@/lib/ai";
+import RoadmapProgressCard from "@/components/roadmap/RoadmapProgressCard";
+import RoadmapStepItem from "@/components/roadmap/RoadmapStepItem";
 
 export default function RoadmapStep({
   t,
@@ -20,8 +22,10 @@ export default function RoadmapStep({
   const [prompt, setPrompt] = useState(initialPrompt || "");
   const [loading, setLoading] = useState(initialSteps === undefined);
   const [failed, setFailed] = useState(false);
+  const [generatingTasks, setGeneratingTasks] = useState(false);
   const [promptLoading, setPromptLoading] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [filter, setFilter] = useState("all");
 
   const persist = async (patch) => {
     if (onUpdate) await onUpdate(patch);
@@ -49,12 +53,12 @@ Time to first sale: ${idea.time_to_first_sale || "unknown"}
 Best sales channel: ${idea.best_sales_channel || "not specified"}
 ${constitutionBlock(constitution)}
 RULES:
-- 6 to 10 concrete steps in the right order, from nothing to the first sale and what to do right after it (landing page live, sales page copy, demo video, payments, first outreach, ads, follow-up).
-- Each step: what exactly to do, how long it takes and what it costs in CZK.
+- 6 to 8 concrete phases in the right order, from nothing to the first sale and what to do right after it (landing page live, sales page copy, demo video, payments, first outreach, ads, follow-up).
+- Each phase has: title, description, timeframe, cost in CZK, AND 3 to 4 concrete actionable checklist sub-tasks (tasks) that can be ticked off one by one.
 - Follow what works on the US market today. Be specific, no fluff, no generic advice.
-- The last step is closing the first sale and the immediate next move.
+- The last phase is closing the first sale and the immediate next move.
 
-Return JSON { steps: [ { title, description, timeframe, cost } ] }.`,
+Return JSON { steps: [ { title, description, timeframe, cost, tasks: [ { title } ] } ] }.`,
         response_json_schema: {
           type: "object",
           properties: {
@@ -66,14 +70,25 @@ Return JSON { steps: [ { title, description, timeframe, cost } ] }.`,
                   title: { type: "string" },
                   description: { type: "string" },
                   timeframe: { type: "string" },
-                  cost: { type: "string" }
-                }
-              }
-            }
-          }
-        }
+                  cost: { type: "string" },
+                  tasks: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: { title: { type: "string" } },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
       });
-      const normalized = (result.steps || []).map((step) => ({ ...step, done: false }));
+      const normalized = (result.steps || []).map((step) => ({
+        ...step,
+        done: false,
+        tasks: (step.tasks || []).map((task) => ({ title: task.title || String(task), done: false })),
+      }));
       setSteps(normalized);
       await persist({ roadmap: normalized, status: "completed" });
     } catch (error) {
@@ -82,10 +97,94 @@ Return JSON { steps: [ { title, description, timeframe, cost } ] }.`,
     setLoading(false);
   };
 
-  const toggleStep = async (index) => {
-    const next = steps.map((step, i) => (i === index ? { ...step, done: !step.done } : step));
+  const generateSubTasks = async () => {
+    if (!steps?.length) return;
+    setGeneratingTasks(true);
+    try {
+      const list = steps.map((s, i) => `${i + 1}. ${s.title}: ${s.description || ""}`).join("\n");
+      const result = await base44.integrations.Core.InvokeLLM({
+        prompt: `Break each launch phase of "${idea.title}" into 3 to 4 concrete, actionable checklist sub-tasks in ${languageName(language)}. Keep each sub-task short (one clear action).
+
+Phases:
+${list}
+
+Return JSON { phases: [ { tasks: [ "task 1", "task 2", "task 3" ] } ] } in the exact same order (${steps.length} items).`,
+        response_json_schema: {
+          type: "object",
+          properties: {
+            phases: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  tasks: { type: "array", items: { type: "string" } },
+                },
+              },
+            },
+          },
+        },
+      });
+      const phases = result.phases || [];
+      const next = steps.map((step, i) => {
+        const existing = step.tasks || [];
+        if (existing.length > 0) return step;
+        const rawTasks = phases[i]?.tasks || [];
+        return {
+          ...step,
+          tasks: rawTasks.map((title) => ({ title, done: Boolean(step.done) })),
+        };
+      });
+      setSteps(next);
+      await persist({ roadmap: next });
+      toast.success(t("roadmap_tasks_generated"));
+    } catch (error) {
+      toast.error(t("error_generic"));
+    }
+    setGeneratingTasks(false);
+  };
+
+  const updateSteps = async (next) => {
     setSteps(next);
     await persist({ roadmap: next });
+  };
+
+  const toggleStep = async (index) => {
+    const next = steps.map((step, i) => {
+      if (i !== index) return step;
+      const done = !step.done;
+      const tasks = (step.tasks || []).map((task) => ({ ...task, done }));
+      return { ...step, done, tasks };
+    });
+    await updateSteps(next);
+  };
+
+  const toggleTask = async (stepIndex, taskIndex) => {
+    const next = steps.map((step, i) => {
+      if (i !== stepIndex) return step;
+      const tasks = (step.tasks || []).map((task, ti) => (ti === taskIndex ? { ...task, done: !task.done } : task));
+      const allDone = tasks.length > 0 && tasks.every((task) => task.done);
+      return { ...step, tasks, done: allDone };
+    });
+    await updateSteps(next);
+  };
+
+  const addTask = async (stepIndex, title) => {
+    const next = steps.map((step, i) => {
+      if (i !== stepIndex) return step;
+      const tasks = [...(step.tasks || []), { title, done: false }];
+      return { ...step, tasks, done: false };
+    });
+    await updateSteps(next);
+  };
+
+  const removeTask = async (stepIndex, taskIndex) => {
+    const next = steps.map((step, i) => {
+      if (i !== stepIndex) return step;
+      const tasks = (step.tasks || []).filter((_, ti) => ti !== taskIndex);
+      const done = tasks.length > 0 ? tasks.every((task) => task.done) : step.done;
+      return { ...step, tasks, done };
+    });
+    await updateSteps(next);
   };
 
   const generatePrompt = async () => {
@@ -112,8 +211,8 @@ IMPORTANT: The prompt must be:
 Create this perfect prompt as one coherent paragraph.`,
         response_json_schema: {
           type: "object",
-          properties: { prompt: { type: "string" } }
-        }
+          properties: { prompt: { type: "string" } },
+        },
       });
       setPrompt(result.prompt);
       await persist({ final_prompt: result.prompt, status: "completed" });
@@ -130,28 +229,50 @@ Create this perfect prompt as one coherent paragraph.`,
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const total = steps?.length || 0;
-  const doneCount = steps?.filter((step) => step.done).length || 0;
+  const totalPhases = steps?.length || 0;
+  const donePhases = steps?.filter((step) => step.done).length || 0;
+  const totalTasks = (steps || []).reduce((sum, step) => sum + (step.tasks?.length || 0), 0);
+  const doneTasks = (steps || []).reduce(
+    (sum, step) => sum + (step.tasks || []).filter((task) => task.done).length,
+    0
+  );
+  const totalUnits = (steps || []).reduce((sum, step) => sum + Math.max(1, step.tasks?.length || 0), 0);
+  const doneUnits = (steps || []).reduce((sum, step) => {
+    const tasks = step.tasks || [];
+    if (tasks.length > 0) return sum + tasks.filter((task) => task.done).length;
+    return sum + (step.done ? 1 : 0);
+  }, 0);
+  const percent = totalUnits > 0 ? Math.round((doneUnits / totalUnits) * 100) : 0;
   const nextIndex = steps ? steps.findIndex((step) => !step.done) : -1;
+
+  const visibleSteps = (steps || [])
+    .map((step, index) => ({ step, index }))
+    .filter(({ step }) => {
+      if (filter === "open") return !step.done;
+      if (filter === "done") return Boolean(step.done);
+      return true;
+    });
 
   return (
     <div className="space-y-6">
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <h2 className="text-2xl font-black uppercase">{t("roadmap_title")}</h2>
-        {total > 0 && (
-          <p className="font-black text-xs uppercase text-black/60">
-            {doneCount}/{total} {t("project_roadmap_progress")}
-          </p>
-        )}
       </div>
 
-      {total > 0 && (
-        <div className="h-6 border-4 border-black bg-white overflow-hidden">
-          <div
-            className="h-full bg-green-400 transition-all duration-300"
-            style={{ width: `${Math.round((doneCount / total) * 100)}%` }}
-          />
-        </div>
+      {totalPhases > 0 && (
+        <RoadmapProgressCard
+          t={t}
+          percent={percent}
+          doneTasks={doneTasks}
+          totalTasks={totalTasks}
+          donePhases={donePhases}
+          totalPhases={totalPhases}
+          filter={filter}
+          onFilterChange={setFilter}
+          hasSubTasks={totalTasks > 0}
+          generatingTasks={generatingTasks}
+          onGenerateTasks={generateSubTasks}
+        />
       )}
 
       {loading ? (
@@ -178,7 +299,7 @@ Create this perfect prompt as one coherent paragraph.`,
             <RefreshCw className="w-4 h-4" /> {t("roadmap_retry")}
           </button>
         </div>
-      ) : total === 0 ? (
+      ) : totalPhases === 0 ? (
         <div
           className="border-4 border-black bg-white p-8 text-center space-y-4"
           style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
@@ -193,68 +314,29 @@ Create this perfect prompt as one coherent paragraph.`,
             <Sparkles className="w-4 h-4" /> {t("project_roadmap_generate")}
           </button>
         </div>
+      ) : visibleSteps.length === 0 ? (
+        <div
+          className="border-4 border-black bg-white p-8 text-center"
+          style={{ boxShadow: "6px 6px 0px 0px rgba(0,0,0,1)" }}
+        >
+          <p className="font-bold text-black/60">{t("roadmap_filter_empty")}</p>
+        </div>
       ) : (
         <ol className="space-y-3">
-          {steps.map((step, i) => {
-            const isDone = Boolean(step.done);
-            const isCurrent = i === nextIndex;
-            return (
-              <li key={i} className="flex gap-3">
-                <div className="flex flex-col items-center">
-                  <button
-                    type="button"
-                    onClick={() => toggleStep(i)}
-                    aria-pressed={isDone}
-                    aria-label={step.title}
-                    className={`w-10 h-10 border-4 border-black flex items-center justify-center font-black flex-shrink-0 ${
-                      isDone ? "bg-green-400" : isCurrent ? "bg-yellow-400" : "bg-white"
-                    }`}
-                    style={{ boxShadow: "3px 3px 0px 0px rgba(0,0,0,1)" }}
-                  >
-                    {isDone ? <Check className="w-5 h-5" /> : i + 1}
-                  </button>
-                  {i < total - 1 && (
-                    <div className={`w-1 flex-1 my-1 ${isDone ? "bg-green-400" : "bg-black/20"}`} />
-                  )}
-                </div>
-
-                <div
-                  className={`flex-1 border-4 border-black p-4 mb-1 ${
-                    isDone ? "bg-green-50" : isCurrent ? "bg-yellow-50" : "bg-white"
-                  }`}
-                  style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
-                >
-                  <div className="flex items-start justify-between gap-2 flex-wrap">
-                    <p
-                      className={`font-black uppercase leading-tight ${
-                        isDone ? "line-through text-black/50" : ""
-                      }`}
-                    >
-                      {step.title}
-                    </p>
-                    {isCurrent && (
-                      <span className="bg-yellow-400 border-[3px] border-black font-black text-[10px] uppercase px-2 py-0.5">
-                        {t("project_roadmap_next")}
-                      </span>
-                    )}
-                  </div>
-                  <p className="font-bold text-sm text-black/70 mt-1 leading-relaxed">{step.description}</p>
-                  <div className="flex gap-2 flex-wrap mt-2">
-                    {step.timeframe && (
-                      <span className="bg-yellow-400 border-[3px] border-black font-black text-[11px] uppercase px-2 py-0.5 flex items-center gap-1">
-                        <Clock className="w-3 h-3" /> {step.timeframe}
-                      </span>
-                    )}
-                    {step.cost && (
-                      <span className="bg-blue-400 border-[3px] border-black font-black text-[11px] uppercase px-2 py-0.5 flex items-center gap-1">
-                        <Wallet className="w-3 h-3" /> {step.cost}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </li>
-            );
-          })}
+          {visibleSteps.map(({ step, index }, visibleIdx) => (
+            <RoadmapStepItem
+              key={index}
+              step={step}
+              index={index}
+              isLast={visibleIdx === visibleSteps.length - 1}
+              isCurrent={index === nextIndex}
+              t={t}
+              onToggleStep={() => toggleStep(index)}
+              onToggleTask={(taskIndex) => toggleTask(index, taskIndex)}
+              onAddTask={(title) => addTask(index, title)}
+              onRemoveTask={(taskIndex) => removeTask(index, taskIndex)}
+            />
+          ))}
         </ol>
       )}
 

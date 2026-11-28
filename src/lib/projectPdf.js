@@ -3,10 +3,10 @@ import html2canvas from "html2canvas";
 
 const PAGE_W = 794; // A4 width at 96 dpi
 const PAGE_H = 1123; // A4 height at 96 dpi
-const TOP = 56; // top margin on pages after the first
-const BOTTOM = 74; // room for the footer
+const TOP = 52; // top margin on pages after the first
+const BOTTOM = 76; // room for the footer
 const SCALE = 2;
-const SIDE = 52;
+const SIDE = 48;
 
 const LOCALES = { cs: "cs-CZ", pl: "pl-PL", en: "en-GB" };
 
@@ -58,18 +58,18 @@ const planPages = (blocks) => {
     }
     if (j === i) j = i + 1;
     while (j < blocks.length && j - 1 > i && blocks[j - 1].heading) j--;
-    pages.push({ start, end: blocks[j - 1].bottom + 2, first });
+    pages.push({ start, end: blocks[j - 1].bottom + 10, first });
     i = j;
   }
   return pages;
 };
 
 const drawFooter = (ctx, title, index, total) => {
-  const y = (PAGE_H - 40) * SCALE;
-  ctx.fillStyle = "#e4e4e1";
-  ctx.fillRect(SIDE * SCALE, y - 14 * SCALE, (PAGE_W - SIDE * 2) * SCALE, SCALE);
-  ctx.fillStyle = "#6f6f6a";
-  ctx.font = `700 ${9 * SCALE}px 'Space Grotesk', Inter, sans-serif`;
+  const y = (PAGE_H - 38) * SCALE;
+  ctx.fillStyle = "#0a0a0a";
+  ctx.fillRect(SIDE * SCALE, y - 16 * SCALE, (PAGE_W - SIDE * 2) * SCALE, 2 * SCALE);
+  ctx.fillStyle = "#4b4b46";
+  ctx.font = `700 ${10 * SCALE}px 'Space Grotesk', Inter, sans-serif`;
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";
   ctx.fillText(`BRAINSTORE   ·   ${String(title || "").toUpperCase()}`, SIDE * SCALE, y + 4 * SCALE);
