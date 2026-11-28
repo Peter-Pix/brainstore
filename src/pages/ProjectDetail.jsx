@@ -11,6 +11,7 @@ import ProjectMarketing from "@/components/project/ProjectMarketing";
 import SalesStep from "@/components/sales/SalesStep";
 import RoadmapStep from "@/components/roadmap/RoadmapStep";
 import BoardPanel from "@/components/board/BoardPanel";
+import ExportPdfButton from "@/components/project/ExportPdfButton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function ProjectDetail() {
@@ -89,13 +90,16 @@ export default function ProjectDetail() {
   return (
     <PageShell maxWidth="max-w-5xl">
       <div className="space-y-6">
-        <Link
-          to="/archiv"
-          className="inline-flex items-center gap-2 border-4 border-black bg-white font-black uppercase text-xs px-4 py-2 hover:bg-yellow-400"
-          style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
-        >
-          <ArrowLeft className="w-4 h-4" /> {t("project_back")}
-        </Link>
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <Link
+            to="/archiv"
+            className="inline-flex items-center gap-2 border-4 border-black bg-white font-black uppercase text-xs px-4 py-2 hover:bg-yellow-400"
+            style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
+          >
+            <ArrowLeft className="w-4 h-4" /> {t("project_back")}
+          </Link>
+          <ExportPdfButton session={session} t={t} language={language} />
+        </div>
 
         <ProjectHeader session={session} t={t} language={language} />
 
