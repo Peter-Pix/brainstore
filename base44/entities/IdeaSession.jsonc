@@ -191,6 +191,10 @@
       "type": "string",
       "description": "P\u0159ipraven\u00fd pl\u00e1n A/B testu prodejn\u00edch variant"
     },
+    "chosen_variant_id": {
+      "type": "string",
+      "description": "ID prodejn\u00ed varianty vybran\u00e9 pro fin\u00e1ln\u00ed export"
+    },
     "final_prompt": {
       "type": "string",
       "description": "Vedlej\u0161\u00ed v\u00fdstup: prompt pro AI kod\u00e9ra"

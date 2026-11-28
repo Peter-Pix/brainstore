@@ -4,9 +4,22 @@ import { Loader2, ArrowRight, ArrowLeft, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import SalesCopyEditor from "@/components/sales/SalesCopyEditor";
 import VariantManager from "@/components/sales/VariantManager";
+import VariantCompare from "@/components/sales/VariantCompare";
 import { constitutionBlock, languageName } from "@/lib/ai";
 
-export default function SalesStep({ t, language, idea, marketing, sessionId, initialAbPlan, constitution, onUpdate, onBack, onNext }) {
+export default function SalesStep({
+  t,
+  language,
+  idea,
+  marketing,
+  sessionId,
+  initialAbPlan,
+  initialChosenId,
+  constitution,
+  onUpdate,
+  onBack,
+  onNext,
+}) {
   const [copy, setCopy] = useState(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -17,6 +30,8 @@ export default function SalesStep({ t, language, idea, marketing, sessionId, ini
   const [abPlan, setAbPlan] = useState(initialAbPlan || "");
   const [abLoading, setAbLoading] = useState(false);
   const [refining, setRefining] = useState({});
+  const [chosenId, setChosenId] = useState(initialChosenId || null);
+  const [view, setView] = useState("editor");
 
   useEffect(() => {
     loadVariants().then((items) => {
@@ -171,6 +186,10 @@ Return JSON with: headline, subheadline, body (the whole page copy), ctas (array
     setVariants((prev) => prev.filter((v) => v.id !== variant.id));
     setSelected((prev) => prev.filter((id) => id !== variant.id));
     if (activeId === variant.id) setActiveId(null);
+    if (chosenId === variant.id) {
+      setChosenId(null);
+      if (onUpdate) await onUpdate({ chosen_variant_id: "" });
+    }
     toast.success(t("delete_success"));
   };
 
@@ -180,6 +199,13 @@ Return JSON with: headline, subheadline, body (the whole page copy), ctas (array
       if (prev.length < 2) return [...prev, variant.id];
       return [prev[1], variant.id];
     });
+  };
+
+  const chooseVariant = async (variant) => {
+    const next = chosenId === variant.id ? "" : variant.id;
+    setChosenId(next || null);
+    if (onUpdate) await onUpdate({ chosen_variant_id: next });
+    else await base44.entities.IdeaSession.update(sessionId, { chosen_variant_id: next });
   };
 
   const prepareAb = async () => {
@@ -329,6 +355,39 @@ Return JSON { value } with the new text only.`,
 
   return (
     <div className="space-y-6">
+      <div className="flex gap-2 flex-wrap">
+        {[
+          { value: "editor", label: t("sales_view_editor") },
+          { value: "compare", label: t("sales_view_compare") },
+        ].map((item) => (
+          <button
+            key={item.value}
+            type="button"
+            onClick={() => setView(item.value)}
+            aria-pressed={view === item.value}
+            className={`border-4 border-black font-black uppercase text-xs px-4 py-2 ${
+              view === item.value ? "bg-black text-white" : "bg-white hover:bg-yellow-400"
+            }`}
+            style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {view === "compare" ? (
+        <VariantCompare
+          t={t}
+          variants={variants}
+          chosenId={chosenId}
+          onChoose={chooseVariant}
+          onLoad={(variant) => {
+            loadVariant(variant);
+            setView("editor");
+          }}
+          onDelete={deleteVariant}
+        />
+      ) : (
       <div className="grid lg:grid-cols-2 gap-6 items-start">
         <SalesCopyEditor
           t={t}
@@ -355,6 +414,7 @@ Return JSON { value } with the new text only.`,
           abLoading={abLoading}
         />
       </div>
+      )}
 
       {(onBack || onNext) && (
         <div className="flex gap-4 flex-wrap">

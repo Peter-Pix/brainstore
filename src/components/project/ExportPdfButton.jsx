@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FileDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { base44 } from "@/api/base44Client";
 import ProjectPdfDocument from "@/components/project/pdf/ProjectPdfDocument";
 import { exportProjectPdf, pdfFileName } from "@/lib/projectPdf";
 import { generateDossier } from "@/lib/dossier";
@@ -10,6 +11,7 @@ export default function ExportPdfButton({ session, t, language }) {
   const [stage, setStage] = useState("copy");
   const [cached, setCached] = useState(null);
   const [dossier, setDossier] = useState(null);
+  const [salesVariant, setSalesVariant] = useState(null);
 
   const run = async () => {
     setBusy(true);
@@ -18,6 +20,10 @@ export default function ExportPdfButton({ session, t, language }) {
       const reuse = cached && cached.stamp === session.updated_date ? cached.copy : null;
       const copy = reuse || (await generateDossier({ session, language }));
       if (!reuse) setCached({ copy, stamp: session.updated_date });
+      const chosen = session.chosen_variant_id
+        ? await base44.entities.SalesVariant.get(session.chosen_variant_id).catch(() => null)
+        : null;
+      setSalesVariant(chosen);
       setDossier(copy);
       setStage("pdf");
       await document.fonts.ready;
@@ -58,7 +64,13 @@ export default function ExportPdfButton({ session, t, language }) {
             pointerEvents: "none",
           }}
         >
-          <ProjectPdfDocument session={session} dossier={dossier} t={t} language={language} />
+          <ProjectPdfDocument
+            session={session}
+            dossier={dossier}
+            salesVariant={salesVariant}
+            t={t}
+            language={language}
+          />
         </div>
       )}
     </>

@@ -4,6 +4,7 @@ import { formatScore } from "@/lib/scoring";
 import {
   BODY,
   CheckRow,
+  DashRow,
   INK,
   Kicker,
   LINE,
@@ -36,7 +37,7 @@ const verdictLabel = (t, verdict) => {
   return null;
 };
 
-export default function ProjectPdfDocument({ session, dossier, t, language }) {
+export default function ProjectPdfDocument({ session, dossier, salesVariant, t, language }) {
   const copy = dossier || {};
   const score = Number.isFinite(Number(session.scores?.total)) ? Number(session.scores.total) : null;
   const steps = (session.roadmap || []).map((step) => ({
@@ -62,6 +63,11 @@ export default function ProjectPdfDocument({ session, dossier, t, language }) {
   const players = copy.competition?.players || [];
   const challenge = copy.challenge || {};
   const decision = copy.decision || {};
+  const salesBody = String(salesVariant?.body || "")
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const salesCtas = salesVariant?.ctas || [];
 
   let section = 0;
   const num = () => String(++section).padStart(2, "0");
@@ -175,6 +181,37 @@ export default function ProjectPdfDocument({ session, dossier, t, language }) {
 
         {(decision.go?.length > 0 || decision.stop?.length > 0) && (
           <DecisionBlock decision={{ go: decision.go || [], stop: decision.stop || [] }} t={t} />
+        )}
+
+        {salesVariant?.headline && (
+          <>
+            <SectionTitle num={num()} title={t("pdf_sales_page")} />
+            <div data-pdf-block style={{ paddingTop: 26 }}>
+              <Kicker>{salesVariant.label}</Kicker>
+              <p style={{ fontFamily: SERIF, fontSize: 34, lineHeight: 1.18, color: INK, margin: "10px 0 0" }}>
+                {salesVariant.headline}
+              </p>
+              {salesVariant.subheadline && (
+                <p style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 18, lineHeight: 1.5, color: MUTED, margin: "10px 0 0" }}>
+                  {salesVariant.subheadline}
+                </p>
+              )}
+            </div>
+            {salesBody.map((line, index) => (
+              <Para key={index}>{line}</Para>
+            ))}
+            {salesCtas.length > 0 && (
+              <>
+                <SubLabel>{t("pdf_ctas")}</SubLabel>
+                {salesCtas.map((cta, index) => (
+                  <DashRow key={index}>{cta}</DashRow>
+                ))}
+              </>
+            )}
+            <Quote label={t("pdf_offer")} size={17}>
+              {salesVariant.offer}
+            </Quote>
+          </>
         )}
 
         {steps.length > 0 && (

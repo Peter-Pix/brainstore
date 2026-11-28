@@ -143,6 +143,7 @@ export default function ProjectDetail() {
               marketing={session.marketing_data}
               sessionId={session.id}
               initialAbPlan={session.ab_test_plan || ""}
+              initialChosenId={session.chosen_variant_id || null}
               constitution={session.board_master || ""}
               onUpdate={updateSession}
             />
