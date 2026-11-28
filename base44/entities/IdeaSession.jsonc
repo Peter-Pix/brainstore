@@ -46,6 +46,20 @@
       "type": "number",
       "description": "Realistick\u00fd zisk za prvn\u00ed rok (K\u010d)"
     },
+    "difficulty": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red"
+      ],
+      "description": "Odhadovan\u00e1 n\u00e1ro\u010dnost realizace n\u00e1padu"
+    },
     "verdict": {
       "type": "string",
       "enum": [
