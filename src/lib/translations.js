@@ -75,6 +75,7 @@ export const translations = {
 
     // Archive
     archive_title: "ARCHIV SEZENÍ",
+    archive_subtitle: "Všechny tvé nápady, research a prompty na jednom místě",
     archive_search: "Hledat v názvech a popisech...",
     archive_search_clear: "Zrušit hledání",
     archive_no_results: "Nic nenalezeno",
@@ -101,6 +102,7 @@ export const translations = {
 
     // Settings
     settings_title: "NASTAVENÍ",
+    settings_subtitle: "Přizpůsob si generátor a jazyk aplikace",
     lang_label: "JAZYK APLIKACE",
     lang_cs: "Čeština",
     lang_pl: "Polština",
@@ -180,6 +182,7 @@ export const translations = {
     nav_step_prompt: "PROMPT",
 
     archive_title: "ARCHIWUM SESJI",
+    archive_subtitle: "Wszystkie Twoje pomysły, research i prompty w jednym miejscu",
     archive_search: "Szukaj w nazwach i opisach...",
     archive_search_clear: "Wyczyść wyszukiwanie",
     archive_no_results: "Nic nie znaleziono",
@@ -205,6 +208,7 @@ export const translations = {
     no_prompt: "Prompt nie został wygenerowany",
 
     settings_title: "USTAWIENIA",
+    settings_subtitle: "Dostosuj generator i język aplikacji",
     lang_label: "JĘZYK APLIKACJI",
     lang_cs: "Czeski",
     lang_pl: "Polski",
@@ -284,6 +288,7 @@ export const translations = {
     nav_step_prompt: "PROMPT",
 
     archive_title: "SESSION ARCHIVE",
+    archive_subtitle: "All your ideas, research and prompts in one place",
     archive_search: "Search titles and descriptions...",
     archive_search_clear: "Clear search",
     archive_no_results: "Nothing found",
@@ -309,6 +314,7 @@ export const translations = {
     no_prompt: "Prompt was not generated",
 
     settings_title: "SETTINGS",
+    settings_subtitle: "Tune the generator and the app language",
     lang_label: "APP LANGUAGE",
     lang_cs: "Czech",
     lang_pl: "Polish",

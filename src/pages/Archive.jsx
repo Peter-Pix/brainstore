@@ -7,6 +7,8 @@ import { getT } from "@/lib/translations";
 import { loadSettings } from "@/lib/SettingsContext";
 import ResearchPanel from "@/components/ideas/ResearchPanel";
 import { VERDICT_STYLES, verdictLabel, hasResearch } from "@/lib/research";
+import PageShell from "@/components/layout/PageShell";
+import PageHeader from "@/components/layout/PageHeader";
 
 export default function ArchivePage() {
   const [sessions, setSessions] = useState([]);
@@ -120,20 +122,14 @@ export default function ArchivePage() {
     : sessions;
 
   return (
-    <div className="min-h-screen bg-[#FAFAF9] p-4 md:p-8">
-      <div className="max-w-4xl mx-auto">
-        <div className="mb-10">
-          <motion.div
-            className="inline-block bg-black text-white px-6 py-3 border-4 border-black mb-4 rotate-1"
-            style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
-            whileHover={{ rotate: -1, scale: 1.02 }}
-          >
-            <h1 className="text-3xl md:text-4xl font-black uppercase flex items-center gap-3">
-              <Archive className="w-8 h-8" />
-              {t("archive_title")}
-            </h1>
-          </motion.div>
-        </div>
+    <PageShell maxWidth="max-w-4xl">
+      <div>
+        <PageHeader
+          icon={Archive}
+          title={t("archive_title")}
+          subtitle={t("archive_subtitle")}
+          rotate="1"
+        />
 
         {!loading && sessions.length > 0 && (
           <div className="mb-6">
@@ -145,8 +141,7 @@ export default function ArchivePage() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t("archive_search")}
                 aria-label={t("archive_search")}
-                className="w-full border-4 border-black bg-white font-bold pl-12 pr-14 py-3 focus:outline-none"
-                style={{ boxShadow: "6px 6px 0px 0px rgba(0,0,0,1)" }}
+                className="w-full border-4 border-black bg-white font-bold pl-12 pr-14 py-3 focus:outline-none shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] focus:shadow-[6px_6px_0px_0px_#facc15]"
               />
               {query && (
                 <button
@@ -250,7 +245,7 @@ export default function ArchivePage() {
                         <div key={key}>
                           <label className="font-black text-sm uppercase block mb-1">{label}</label>
                           <textarea
-                            className="w-full border-4 border-black p-3 font-bold text-sm focus:outline-none min-h-[60px] resize-y"
+                            className="w-full border-4 border-black p-3 font-bold text-sm focus:outline-none focus:shadow-[4px_4px_0px_0px_#facc15] min-h-[60px] resize-y"
                             value={editData[key]}
                             onChange={(e) => setEditData((prev) => ({ ...prev, [key]: e.target.value }))}
                           />
@@ -259,7 +254,7 @@ export default function ArchivePage() {
                       <div>
                         <label className="font-black text-sm uppercase block mb-1">{t("field_prompt")}</label>
                         <textarea
-                          className="w-full border-4 border-black p-3 font-bold text-sm focus:outline-none min-h-[120px] resize-y"
+                          className="w-full border-4 border-black p-3 font-bold text-sm focus:outline-none focus:shadow-[4px_4px_0px_0px_#facc15] min-h-[120px] resize-y"
                           value={editData.final_prompt}
                           onChange={(e) => setEditData((prev) => ({ ...prev, final_prompt: e.target.value }))}
                         />
@@ -292,14 +287,18 @@ export default function ArchivePage() {
                       )}
                       <div className="grid sm:grid-cols-2 gap-3">
                         {session.target_audience && (
-                          <div className="bg-yellow-50 border-[3px] border-black p-3">
-                            <p className="font-black text-xs uppercase mb-1">{t("field_audience")}</p>
+                          <div className="bg-white border-[3px] border-black p-3">
+                            <span className="bg-yellow-400 border-2 border-black font-black text-[10px] uppercase px-1.5 py-0.5 inline-block mb-1">
+                              {t("field_audience")}
+                            </span>
                             <p className="font-bold text-sm">{session.target_audience}</p>
                           </div>
                         )}
                         {session.monetization && (
-                          <div className="bg-pink-50 border-[3px] border-black p-3">
-                            <p className="font-black text-xs uppercase mb-1">{t("field_monetization")}</p>
+                          <div className="bg-white border-[3px] border-black p-3">
+                            <span className="bg-pink-400 border-2 border-black font-black text-[10px] uppercase px-1.5 py-0.5 inline-block mb-1">
+                              {t("field_monetization")}
+                            </span>
                             <p className="font-bold text-sm">{session.monetization}</p>
                           </div>
                         )}
@@ -373,6 +372,6 @@ export default function ArchivePage() {
           </div>
         )}
       </div>
-    </div>
+    </PageShell>
   );
 }

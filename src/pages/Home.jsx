@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import { getT } from "@/lib/translations";
 import { loadSettings } from "@/lib/SettingsContext";
 import IdeaCard from "@/components/ideas/IdeaCard";
+import PageShell from "@/components/layout/PageShell";
+import PageHeader from "@/components/layout/PageHeader";
 
 export default function Home() {
   const settings = loadSettings();
@@ -223,8 +225,8 @@ Create this perfect prompt as one coherent paragraph.`,
   const currentStepIndex = stepIndex[step] ?? 0;
 
   return (
-    <div className="min-h-screen bg-[#FAFAF9] p-4 md:p-8">
-      <div className="max-w-6xl mx-auto">
+    <PageShell maxWidth="max-w-6xl">
+      <div>
 
         {/* Step Progress Bar */}
         <div className="mb-8 flex items-center gap-0 overflow-x-auto pb-1">
@@ -236,8 +238,8 @@ Create this perfect prompt as one coherent paragraph.`,
               <React.Fragment key={s.id}>
                 <motion.div
                   className={`flex items-center gap-2 px-4 py-2 border-4 border-black font-black text-sm uppercase whitespace-nowrap select-none
-                    ${isActive ? "bg-black text-white" : isDone ? "bg-green-400 text-black" : "bg-white text-black/40"}`}
-                  style={isActive ? { boxShadow: "4px 4px 0px 0px rgba(255,200,0,1)" } : {}}
+                    ${isActive ? "bg-yellow-400 text-black" : isDone ? "bg-green-400 text-black" : "bg-white text-black/60"}`}
+                  style={isActive ? { boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" } : {}}
                   animate={isActive ? { scale: [1, 1.04, 1] } : { scale: 1 }}
                   transition={isActive ? { repeat: Infinity, duration: 2, ease: "easeInOut" } : {}}
                 >
@@ -254,21 +256,7 @@ Create this perfect prompt as one coherent paragraph.`,
         </div>
 
         {/* Header */}
-        <div className="mb-12">
-          <motion.div
-            className="inline-block bg-black text-white px-6 py-3 border-4 border-black mb-6 -rotate-1 cursor-default"
-            style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
-            whileHover={{ rotate: 1, scale: 1.02, boxShadow: "12px 12px 0px 0px rgba(0,0,0,1)" }}
-            transition={{ duration: 0.2 }}
-          >
-            <h1 className="text-3xl md:text-5xl font-black uppercase tracking-tight">
-              {t("app_title")}
-            </h1>
-          </motion.div>
-          <p className="text-xl font-bold max-w-2xl">
-            {t("app_subtitle")}
-          </p>
-        </div>
+        <PageHeader icon={Lightbulb} title={t("app_title")} subtitle={t("app_subtitle")} />
 
         <AnimatePresence mode="wait">
           {/* START */}
@@ -607,6 +595,6 @@ Create this perfect prompt as one coherent paragraph.`,
           )}
         </AnimatePresence>
       </div>
-    </div>
+    </PageShell>
   );
 }

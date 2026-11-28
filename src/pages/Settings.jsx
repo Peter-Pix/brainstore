@@ -4,6 +4,8 @@ import { Settings, Globe, Sliders, Save } from "lucide-react";
 import { toast } from "sonner";
 import { getT } from "@/lib/translations";
 import { loadSettings } from "@/lib/SettingsContext";
+import PageShell from "@/components/layout/PageShell";
+import PageHeader from "@/components/layout/PageHeader";
 
 export default function SettingsPage() {
   const [settings, setSettings] = useState(loadSettings());
@@ -33,20 +35,13 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAFAF9] p-4 md:p-8">
-      <div className="max-w-2xl mx-auto">
-        <div className="mb-10">
-          <motion.div
-            className="inline-block bg-black text-white px-6 py-3 border-4 border-black mb-4 -rotate-1"
-            style={{ boxShadow: "8px 8px 0px 0px rgba(0,0,0,1)" }}
-            whileHover={{ rotate: 1, scale: 1.02 }}
-          >
-            <h1 className="text-3xl md:text-4xl font-black uppercase flex items-center gap-3">
-              <Settings className="w-8 h-8" />
-              {t("settings_title")}
-            </h1>
-          </motion.div>
-        </div>
+    <PageShell maxWidth="max-w-2xl">
+      <div>
+        <PageHeader
+          icon={Settings}
+          title={t("settings_title")}
+          subtitle={t("settings_subtitle")}
+        />
 
         <div className="space-y-6">
           {/* Language */}
@@ -136,6 +131,6 @@ export default function SettingsPage() {
           </motion.button>
         </div>
       </div>
-    </div>
+    </PageShell>
   );
 }
