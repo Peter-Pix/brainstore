@@ -1,7 +1,13 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Check, CheckCircle, Download, Edit3, MapPinned, Trash2, X } from "lucide-react";
-import { VERDICT_STYLES, verdictLabel } from "@/lib/research";
+import { ArrowUpRight, Check, CheckCircle, Download, Edit3, Trash2, X } from "lucide-react";
+import ArchiveMetrics from "@/components/archive/ArchiveMetrics";
+
+const DIFFICULTY_STYLES = {
+  low: "bg-green-400",
+  medium: "bg-yellow-400",
+  high: "bg-red-400",
+};
 
 function IconButton({ onClick, label, color, children }) {
   return (
@@ -33,17 +39,7 @@ export default function ArchiveCard({
   onDelete,
   onExport,
 }) {
-  const verdict = verdictLabel(t, session.verdict);
-  const categoryKey = session.status || (session.final_prompt ? "completed" : "idea");
-  const category =
-    {
-      idea: { label: t("cat_idea"), color: "bg-yellow-400" },
-      marketing: { label: t("cat_marketing"), color: "bg-pink-400" },
-      completed: { label: t("cat_prompt"), color: "bg-blue-400" },
-    }[categoryKey] || { label: session.status || "", color: "bg-white" };
-
-  const steps = session.roadmap || [];
-  const doneSteps = steps.filter((step) => step.done).length;
+  const difficulty = DIFFICULTY_STYLES[session.difficulty] ? session.difficulty : null;
 
   return (
     <motion.div
@@ -67,23 +63,11 @@ export default function ArchiveCard({
           >
             {selected && <Check className="w-4 h-4" />}
           </button>
-          {category.label && (
+          {difficulty && (
             <span
-              className={`${category.color} border-[3px] border-black font-black text-[11px] px-2.5 py-1 uppercase tracking-wide`}
+              className={`${DIFFICULTY_STYLES[difficulty]} border-[3px] border-black font-black text-[11px] px-2.5 py-1 uppercase tracking-wide`}
             >
-              {category.label}
-            </span>
-          )}
-          {verdict && (
-            <span
-              className={`${VERDICT_STYLES[session.verdict] || "bg-white"} border-[3px] border-black font-black text-[11px] px-2.5 py-1 uppercase tracking-wide`}
-            >
-              {verdict}
-            </span>
-          )}
-          {steps.length > 0 && (
-            <span className="bg-white border-[3px] border-black font-black text-[11px] px-2.5 py-1 uppercase flex items-center gap-1">
-              <MapPinned className="w-3 h-3" /> {doneSteps}/{steps.length}
+              {t(`dash_difficulty_${difficulty}`)}
             </span>
           )}
         </div>
@@ -150,6 +134,8 @@ export default function ArchiveCard({
               </p>
             </Link>
           </div>
+
+          <ArchiveMetrics session={session} t={t} />
 
           <div className="border-t-4 border-black p-3 flex items-center gap-2">
             <Link

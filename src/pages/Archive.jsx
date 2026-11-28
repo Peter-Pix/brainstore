@@ -6,7 +6,9 @@ import { toast } from "sonner";
 import { getT } from "@/lib/translations";
 import { loadSettings } from "@/lib/SettingsContext";
 import { verdictLabel } from "@/lib/research";
+import { defaultFilters, matchesFilters, sortSessions } from "@/lib/archive";
 import ArchiveCard from "@/components/archive/ArchiveCard";
+import ArchiveFilters from "@/components/archive/ArchiveFilters";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import PageShell from "@/components/layout/PageShell";
 import PageHeader from "@/components/layout/PageHeader";
@@ -20,6 +22,7 @@ export default function ArchivePage() {
   const [selectedIds, setSelectedIds] = useState([]);
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [filters, setFilters] = useState(defaultFilters);
   const language = loadSettings().language;
   const t = getT(language);
 
@@ -138,13 +141,14 @@ export default function ArchivePage() {
   };
 
   const normalizedQuery = query.trim().toLowerCase();
-  const filtered = normalizedQuery
-    ? sessions.filter(
-        (s) =>
-          (s.idea_title || "").toLowerCase().includes(normalizedQuery) ||
-          (s.idea_description || "").toLowerCase().includes(normalizedQuery)
-      )
-    : sessions;
+  const filtered = sessions.filter((session) => {
+    const matchesQuery =
+      !normalizedQuery ||
+      (session.idea_title || "").toLowerCase().includes(normalizedQuery) ||
+      (session.idea_description || "").toLowerCase().includes(normalizedQuery);
+    return matchesQuery && matchesFilters(session, filters);
+  });
+  const sorted = sortSessions(filtered, filters.sort);
 
   return (
     <PageShell maxWidth="max-w-4xl">
@@ -179,12 +183,17 @@ export default function ArchivePage() {
                 </button>
               )}
             </div>
-            {query && (
-              <p className="font-black text-xs uppercase mt-2 text-black/50">
-                {filtered.length} / {sessions.length}
-              </p>
-            )}
           </div>
+        )}
+
+        {!loading && sessions.length > 0 && (
+          <ArchiveFilters
+            t={t}
+            filters={filters}
+            setFilters={setFilters}
+            shown={filtered.length}
+            total={sessions.length}
+          />
         )}
 
         {!loading && sessions.length > 0 && (
@@ -257,7 +266,10 @@ export default function ArchivePage() {
             <h2 className="text-2xl font-black uppercase mb-2">{t("archive_no_results")}</h2>
             <p className="font-bold text-black/60 mb-6">{t("archive_no_results_sub")}</p>
             <button
-              onClick={() => setQuery("")}
+              onClick={() => {
+                setQuery("");
+                setFilters(defaultFilters);
+              }}
               className="bg-yellow-400 border-4 border-black font-black uppercase px-6 py-3"
               style={{ boxShadow: "4px 4px 0px 0px rgba(0,0,0,1)" }}
             >
@@ -267,7 +279,7 @@ export default function ArchivePage() {
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 items-start">
             <AnimatePresence initial={false}>
-              {filtered.map((session, i) => (
+              {sorted.map((session, i) => (
                 <ArchiveCard
                   key={session.id}
                   session={session}
